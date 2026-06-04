@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WakeHub — Mapa de Wakeparks</title>
+    <meta name="description" content="Mapa interactivo de los wakeparks de Argentina: ubicación, precios, horarios, nivel y servicios de cada parque." />
+    <link rel="icon" href="images/logo.jpg" type="image/jpeg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="WakeHub — Mapa de Wakeparks" />
+    <meta property="og:description" content="Encontrá todos los wakeparks de Argentina con precios, horarios y servicios." />
+    <meta property="og:image" content="images/logo.jpg" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="stylesheet" href="css/estilos.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+      /* Estilos específicos del Mapa. Lo compartido vive en css/estilos.css */
+
+      /* TOOLBAR (búsqueda + filtros + contador) */
+      .map-search { padding: 12px 16px 10px; }
+      .map-input { width: 100%; background: #111; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: 11px 14px; color: #fff; font-family: 'DM Sans', sans-serif; font-size: 13px; outline: none; transition: border-color .2s; }
+      .map-input::placeholder { color: rgba(255,255,255,.45); }
+      .map-input:focus { border-color: var(--fluo); }
+
+      .map-filters { display: flex; gap: 6px; padding: 0 16px 10px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .map-filters::-webkit-scrollbar { display: none; }
+      .mf-btn { flex-shrink: 0; background: transparent; border: 1px solid rgba(255,255,255,.12); color: rgba(255,255,255,.6); font-family: 'DM Sans', sans-serif; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding: 7px 13px; border-radius: 100px; cursor: pointer; transition: all .2s; }
+      .mf-btn:hover { border-color: rgba(204,255,0,.4); color: #fff; }
+      .mf-btn.on { background: rgba(204,255,0,.14); border-color: rgba(204,255,0,.4); color: var(--fluo); }
+
+      .map-count { padding: 0 16px 10px; font-size: 10px; color: rgba(255,255,255,.55); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+
+      /* LAYOUT: mobile = columna (mapa arriba, controles + lista abajo) */
+      .map-layout { display: flex; flex-direction: column; border-top: 1px solid rgba(255,255,255,.06); }
+      .map-pane { position: relative; order: -1; border-bottom: 3px solid var(--fluo); }
+      #leaflet-map { width: 100%; height: 360px; background: #0b0b0b; z-index: 1; }
+
+      /* Botón "Ver todo" sobre el mapa */
+      .map-reset { position: absolute; top: 10px; left: 10px; z-index: 1000; background: rgba(13,13,13,.92); border: 1px solid rgba(204,255,0,.35); color: var(--fluo); font-family: var(--font-display); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 7px 12px; border-radius: 100px; cursor: pointer; backdrop-filter: blur(4px); transition: background .2s; }
+      .map-reset:hover { background: rgba(204,255,0,.16); }
+
+      /* Pin chincheta */
+      .wh-pin { background: none; border: none; }
+      .wh-pin svg { display: block; filter: drop-shadow(0 3px 4px rgba(0,0,0,.55)); transition: transform .15s; transform-origin: 50% 100%; }
+      .wh-pin.active svg { transform: scale(1.18); }
+
+      /* Tooltip del pin */
+      .leaflet-tooltip.wh-tip { background: #0d0d0d; color: #fff; border: 1px solid var(--fluo); border-radius: 5px; font-family: var(--font-display); text-transform: uppercase; font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 3px 9px; box-shadow: 0 4px 16px rgba(0,0,0,.6); }
+      .leaflet-tooltip.wh-tip::before { border-top-color: var(--fluo); }
+
+      /* DETALLE */
+      .park-detail { background: #111; border: 1px solid rgba(204,255,0,.25); border-radius: 10px; margin: 12px 8px; padding: 18px; display: none; }
+      .park-detail.show { display: block; }
+      .pd-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+      .pd-close { background: none; border: none; color: rgba(255,255,255,.55); font-size: 18px; cursor: pointer; line-height: 1; flex-shrink: 0; }
+      .pd-prov { font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .15em; color: var(--fluo); margin-bottom: 4px; }
+      .pd-name { font-family: var(--font-display); font-size: 22px; font-weight: 900; text-transform: uppercase; line-height: 1; margin-bottom: 3px; }
+      .pd-loc { font-size: 11px; color: rgba(255,255,255,.55); }
+      .pd-hr { height: 1px; background: rgba(255,255,255,.08); margin: 12px 0; }
+      .pd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+      .pd-label { font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: rgba(255,255,255,.5); margin-bottom: 2px; }
+      .pd-value { font-size: 12px; font-weight: 700; }
+      .pd-value.fluo { color: var(--fluo); }
+      .pd-svcs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 14px; }
+      .pd-svc { font-size: 9px; color: rgba(255,255,255,.55); background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); padding: 3px 8px; border-radius: 100px; font-weight: 600; text-transform: uppercase; }
+      .btn-primary { display: block; width: 100%; text-align: center; background: var(--fluo); color: var(--negro); font-family: var(--font-display); font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; padding: 12px; border-radius: 4px; border: none; cursor: pointer; }
+
+      /* Acciones del panel: Cómo llegar + favorito */
+      .pd-actions { display: flex; gap: 8px; align-items: stretch; }
+      .pd-actions .btn-primary { flex: 1; }
+      .pd-fav { flex-shrink: 0; width: 44px; background: transparent; border: 1px solid rgba(255,255,255,.2); border-radius: 4px; color: rgba(255,255,255,.5); font-size: 18px; cursor: pointer; transition: all .2s; }
+      .pd-fav:hover { border-color: #ff5d8f; color: #ff5d8f; }
+      .pd-fav.on { background: #ff5d8f; border-color: #ff5d8f; color: #fff; }
+
+      /* Estrellas y reseñas */
+      .pd-rating { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+      .pd-stars { color: var(--fluo); font-size: 13px; letter-spacing: 1px; }
+      .pd-stars .off { color: rgba(255,255,255,.18); }
+      .pd-rating-txt { font-size: 10px; color: rgba(255,255,255,.5); }
+      .pd-reviews { margin-top: 14px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 12px; }
+      .pd-rv-title { font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: rgba(255,255,255,.5); margin-bottom: 8px; }
+      .pd-rv { background: rgba(255,255,255,.03); border-radius: 6px; padding: 8px 10px; margin-bottom: 6px; }
+      .pd-rv-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+      .pd-rv-name { font-size: 11px; font-weight: 700; color: #fff; }
+      .pd-rv-stars { font-size: 10px; color: var(--fluo); letter-spacing: 1px; }
+      .pd-rv-text { font-size: 11px; color: rgba(255,255,255,.6); line-height: 1.5; margin-top: 3px; }
+      .pd-rv-empty { font-size: 11px; color: rgba(255,255,255,.4); margin-bottom: 8px; }
+      .pd-rv-form { display: flex; flex-direction: column; gap: 7px; margin-top: 4px; }
+      .pd-star-pick { display: flex; gap: 3px; font-size: 20px; cursor: pointer; }
+      .pd-star-pick span { color: rgba(255,255,255,.18); transition: color .15s; }
+      .pd-star-pick span.on { color: var(--fluo); }
+      .pd-rv-input { width: 100%; box-sizing: border-box; background: #1a1a1a; border: 1px solid rgba(255,255,255,.14); border-radius: 6px; color: #fff; font-family: var(--font-body); font-size: 12px; padding: 8px 10px; }
+      .pd-rv-send { background: var(--fluo); color: var(--negro); border: none; border-radius: 6px; font-family: var(--font-display); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 9px; cursor: pointer; }
+
+      /* Rating en las tarjetas de la lista */
+      .pk-rating { font-size: 10px; color: var(--fluo); margin-bottom: 6px; letter-spacing: .5px; }
+      .pk-rating .pk-rating-count { color: rgba(255,255,255,.4); }
+      .pk-fav-flag { color: #ff5d8f; }
+
+      /* LISTA PARQUES */
+      .parks-list { padding: 4px 8px 60px; }
+      .park-card { background: #111; border: 1px solid rgba(255,255,255,.06); border-radius: 8px; padding: 14px; margin-bottom: 8px; cursor: pointer; transition: border-color .2s, transform .1s; }
+      .park-card:hover { border-color: rgba(204,255,0,.25); }
+      .park-card.on { border-color: var(--fluo); background: #131711; }
+      .park-card.on .pk-name { color: var(--fluo); }
+      .pk-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+      .pk-name { font-family: var(--font-display); font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; line-height: 1.1; flex: 1; }
+      .pk-badge { font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding: 3px 8px; border-radius: 100px; flex-shrink: 0; }
+      .pk-badge.all { background: rgba(204,255,0,.1); color: var(--fluo); border: 1px solid rgba(204,255,0,.2); }
+      .pk-badge.inter { background: rgba(255,165,0,.12); color: #ffb340; border: 1px solid rgba(255,165,0,.25); }
+      .pk-loc { font-size: 11px; color: rgba(255,255,255,.55); margin-bottom: 6px; }
+      .pk-price { font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--fluo); margin-bottom: 6px; }
+      .pk-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+      .pk-tag { font-size: 9px; color: rgba(255,255,255,.5); background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); padding: 2px 7px; border-radius: 100px; font-weight: 600; text-transform: uppercase; }
+
+      .map-empty { padding: 28px 16px; text-align: center; font-size: 12px; color: rgba(255,255,255,.5); line-height: 1.6; }
+
+      /* TABLET / DESKTOP: mapa a pantalla completa + controles en la columna izquierda */
+      @media (min-width: 768px) {
+        .map-search { padding: 16px 16px 10px; }
+        .map-filters { padding: 0 16px 12px; }
+        .map-count { padding: 0 16px 10px; }
+
+        .map-layout {
+          display: grid;
+          grid-template-columns: 380px 1fr;
+          height: calc(100vh - 200px);
+          min-height: 560px;
+          border-top: none;
+        }
+        .map-sidebar { overflow: hidden; display: flex; flex-direction: column; border-right: 1px solid rgba(255,255,255,.06); order: 0; }
+        .map-sidebar .parks-list { flex: 1; overflow-y: auto; padding: 4px 8px 16px; }
+        .map-sidebar .parks-list::-webkit-scrollbar { width: 4px; }
+        .map-sidebar .parks-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 2px; }
+
+        .map-pane { order: 0; height: 100%; border-bottom: none; }
+        #leaflet-map { height: 100%; }
+
+        .park-detail.desktop-detail {
+          position: absolute;
+          bottom: 20px;
+          right: 20px;
+          width: 310px;
+          margin: 0;
+          z-index: 1000;
+          box-shadow: 0 8px 32px rgba(0,0,0,.7);
+        }
+        .map-mobile-only { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <header class="site-header">
+      <a href="index.html" class="logo">
+        <img src="images/logo.jpg" alt="WakeHub" />
+        <span class="logo-text">Wake<span class="logo-accent">Hub</span></span>
+      </a>
+      <button class="nav-toggle" aria-label="Abrir menú" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="main-nav" id="main-nav">
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="mapa.html" class="active">Mapa</a></li>
+          <li><a href="wakebros.html">Wakebros</a></li>
+          <li><a href="marketplace.html">Marketplace</a></li>
+          <li><a href="pases.html">Pases</a></li>
+          <li><a href="mi-wakehub.html">Mi WakeHub</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <div class="page-hero">
+      <div class="page-hero-label">Explorá Argentina</div>
+      <h1>Mapa de<br>Wakeparks</h1>
+      <p>Tocá un pin en el mapa o un parque en la lista para ver precios, horarios y servicios.</p>
+    </div>
+
+    <div class="map-layout">
+
+      <!-- Columna lista (izquierda en desktop) -->
+      <div class="map-sidebar">
+        <div class="map-search">
+          <input class="map-input" type="text" placeholder="🔍  Buscar parque o ciudad..." id="mapSearch" aria-label="Buscar parque o ciudad" />
+        </div>
+        <div class="map-filters" role="group" aria-label="Filtrar por provincia">
+          <button class="mf-btn on" onclick="mfFilter('todos',this)">Todos</button>
+          <button class="mf-btn" onclick="mfFilter('buenos aires',this)">Bs As</button>
+          <button class="mf-btn" onclick="mfFilter('córdoba',this)">Córdoba</button>
+          <button class="mf-btn" onclick="mfFilter('mendoza',this)">Mendoza</button>
+          <button class="mf-btn" onclick="mfFilter('santa fe',this)">Santa Fe</button>
+          <button class="mf-btn" onclick="mfFilter('neuquén',this)">Neuquén</button>
+        </div>
+        <div class="map-count" id="mapCount">15 parques encontrados</div>
+        <div class="park-detail map-mobile-only" id="parkDetailMobile">
+          <div class="pd-header">
+            <div>
+              <div class="pd-prov" id="pdProvM"></div>
+              <div class="pd-name" id="pdNameM"></div>
+              <div class="pd-loc" id="pdLocM"></div>
+            </div>
+            <button class="pd-close" onclick="closePD()" aria-label="Cerrar detalle">✕</button>
+          </div>
+          <div class="pd-hr"></div>
+          <div class="pd-grid">
+            <div><div class="pd-label">Precio</div><div class="pd-value fluo" id="pdPrecioM"></div></div>
+            <div><div class="pd-label">Horario</div><div class="pd-value" id="pdHorarioM"></div></div>
+            <div><div class="pd-label">Nivel</div><div class="pd-value" id="pdNivelM"></div></div>
+            <div><div class="pd-label">Contacto</div><div class="pd-value" id="pdTelM"></div></div>
+          </div>
+          <div class="pd-label" style="margin-bottom:8px;">Servicios</div>
+          <div class="pd-svcs" id="pdSvcsM"></div>
+          <div class="pd-actions">
+            <a class="btn-primary" id="pdMapsM" href="#" target="_blank" rel="noopener">Cómo llegar →</a>
+            <button class="pd-fav" id="pdFavM" type="button" onclick="toggleFav()" aria-label="Guardar en favoritos">♥</button>
+          </div>
+          <div class="pd-reviews" id="pdReviewsM"></div>
+        </div>
+        <div class="parks-list" id="parksList"></div>
+      </div>
+
+      <!-- Columna mapa (derecha en desktop, arriba en mobile) -->
+      <div class="map-pane">
+        <div id="leaflet-map"></div>
+        <button class="map-reset" id="mapReset" type="button">↺ Ver todo</button>
+        <div class="park-detail desktop-detail" id="parkDetailDesktop">
+          <div class="pd-header">
+            <div>
+              <div class="pd-prov" id="pdProvD"></div>
+              <div class="pd-name" id="pdNameD"></div>
+              <div class="pd-loc" id="pdLocD"></div>
+            </div>
+            <button class="pd-close" onclick="closePD()" aria-label="Cerrar detalle">✕</button>
+          </div>
+          <div class="pd-hr"></div>
+          <div class="pd-grid">
+            <div><div class="pd-label">Precio</div><div class="pd-value fluo" id="pdPrecioD"></div></div>
+            <div><div class="pd-label">Horario</div><div class="pd-value" id="pdHorarioD"></div></div>
+            <div><div class="pd-label">Nivel</div><div class="pd-value" id="pdNivelD"></div></div>
+            <div><div class="pd-label">Contacto</div><div class="pd-value" id="pdTelD"></div></div>
+          </div>
+          <div class="pd-label" style="margin-bottom:8px;">Servicios</div>
+          <div class="pd-svcs" id="pdSvcsD"></div>
+          <div class="pd-actions">
+            <a class="btn-primary" id="pdMapsD" href="#" target="_blank" rel="noopener">Cómo llegar →</a>
+            <button class="pd-fav" id="pdFavD" type="button" onclick="toggleFav()" aria-label="Guardar en favoritos">♥</button>
+          </div>
+          <div class="pd-reviews" id="pdReviewsD"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/store.js"></script>
+    <script>
+      const parks = WAKEHUB.parks;        // fuente unica: js/data.js
+      const store = WAKEHUB.store;
+      const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+      // Dibuja N estrellas llenas sobre 5
+      function starsHTML(rating) {
+        let out = '';
+        for (let i = 1; i <= 5; i++) out += `<span class="${i <= Math.round(rating) ? '' : 'off'}">★</span>`;
+        return out;
+      }
+      function ratingLineHTML(parkId) {
+        const s = store.ratingStats(parkId);
+        if (!s.count) return `<div class="pk-rating" style="color:rgba(255,255,255,.35)">Sin reseñas todavía</div>`;
+        return `<div class="pk-rating">★ ${s.avg} <span class="pk-rating-count">(${s.count})</span></div>`;
+      }
+
+      let pickedStars = 0; // estrellas elegidas en el form de reseña
+
+      let activeFilter = 'todos';
+      let activePark = null;
+      let map = null;
+      let markers = {};
+      let currentList = parks.slice();
+      const isDesktop = () => window.innerWidth >= 768;
+
+      function pinSVG(color) {
+        return `<svg width="30" height="40" viewBox="0 0 30 40" xmlns="http://www.w3.org/2000/svg">
+          <path d="M15 0C6.7 0 0 6.7 0 15c0 10.5 13 23.5 14.1 24.6.5.5 1.3.5 1.8 0C17 38.5 30 25.5 30 15 30 6.7 23.3 0 15 0z" fill="${color}"/>
+          <circle cx="15" cy="15" r="5.5" fill="#0d0d0d"/>
+        </svg>`;
+      }
+      function getIcon(active = false) {
+        return L.divIcon({
+          className: 'wh-pin' + (active ? ' active' : ''),
+          html: pinSVG(active ? '#ffffff' : '#CCFF00'),
+          iconSize: [30, 40],
+          iconAnchor: [15, 40],
+          tooltipAnchor: [0, -34]
+        });
+      }
+
+      function initMap() {
+        if (map) return;
+        map = L.map('leaflet-map', { zoomControl: false, scrollWheelZoom: true }).setView([-36, -63], 4);
+        L.control.zoom({ position: 'bottomright' }).addTo(map);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+          attribution: '© OpenStreetMap · © CARTO', subdomains: 'abcd', maxZoom: 19
+        }).addTo(map);
+      }
+
+      function fitToParks(list, animate = true) {
+        if (!map || !list.length) return;
+        if (list.length === 1) {
+          map.flyTo([list[0].lat, list[0].lng], 11, { animate });
+          return;
+        }
+        const bounds = L.latLngBounds(list.map(p => [p.lat, p.lng]));
+        map.fitBounds(bounds, { padding: [50, 50], maxZoom: 12, animate });
+      }
+
+      function renderParks(filter = 'todos', search = '') {
+        const list = document.getElementById('parksList');
+        list.innerHTML = '';
+        Object.values(markers).forEach(m => { if (map) map.removeLayer(m); });
+        markers = {};
+
+        const filtered = parks.filter(p => {
+          const mf = filter === 'todos' || p.prov.includes(filter);
+          const ms = search === '' || p.name.toLowerCase().includes(search.toLowerCase()) || p.city.toLowerCase().includes(search.toLowerCase());
+          return mf && ms;
+        });
+        currentList = filtered;
+
+        document.getElementById('mapCount').textContent = `${filtered.length} parque${filtered.length !== 1 ? 's' : ''} encontrado${filtered.length !== 1 ? 's' : ''}`;
+
+        if (filtered.length === 0) {
+          list.innerHTML = '<div class="map-empty">No encontramos parques con ese filtro.<br>Probá con otra provincia o limpiá la búsqueda.</div>';
+        }
+
+        filtered.forEach(p => {
+          if (map) {
+            const m = L.marker([p.lat, p.lng], { icon: getIcon(activePark === p.id) })
+              .addTo(map)
+              .bindTooltip(p.name, { direction: 'top', className: 'wh-tip', opacity: 1 });
+            m.on('click', () => showPark(p));
+            markers[p.id] = m;
+          }
+
+          const card = document.createElement('div');
+          card.className = 'park-card' + (activePark === p.id ? ' on' : '');
+          card.id = `pk-${p.id}`;
+          card.setAttribute('role', 'button');
+          card.setAttribute('tabindex', '0');
+          card.setAttribute('aria-label', `Ver detalle de ${p.name}, ${p.city}`);
+          const bc = p.nivel.includes('Inter') || p.nivel.includes('Avanzado') ? 'inter' : 'all';
+          card.innerHTML = `
+            <div class="pk-top">
+              <div class="pk-name">${p.name}</div>
+              <div class="pk-badge ${bc}">${p.nivel.split('/')[0].trim()}</div>
+            </div>
+            <div class="pk-loc">📍 ${p.city}, ${p.prov} ${store.isFavPark(p.id) ? '<span class="pk-fav-flag">♥</span>' : ''}</div>
+            ${ratingLineHTML(p.id)}
+            <div class="pk-price">${p.precio.length > 28 ? p.precio.substring(0, 28) + '…' : p.precio}</div>
+            <div class="pk-tags">${p.servicios.slice(0, 3).map(s => `<span class="pk-tag">${s}</span>`).join('')}</div>
+          `;
+          card.addEventListener('click', () => showPark(p));
+          card.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showPark(p); }
+          });
+          list.appendChild(card);
+        });
+
+        // Reencuadrar el mapa para que los pines queden siempre a la vista
+        fitToParks(filtered, false);
+      }
+
+      function showPark(p) {
+        if (activePark) {
+          const prev = document.getElementById(`pk-${activePark}`);
+          if (prev) prev.classList.remove('on');
+          if (markers[activePark]) markers[activePark].setIcon(getIcon(false));
+        }
+        activePark = p.id;
+        const card = document.getElementById(`pk-${p.id}`);
+        if (card) { card.classList.add('on'); card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+        if (markers[p.id]) {
+          markers[p.id].setIcon(getIcon(true));
+          markers[p.id].setZIndexOffset(1000);
+        }
+
+        const fillPanel = (prefix) => {
+          document.getElementById(`pdProv${prefix}`).textContent = p.prov;
+          document.getElementById(`pdName${prefix}`).textContent = p.name;
+          document.getElementById(`pdLoc${prefix}`).textContent = `📍 ${p.city}, ${p.prov}`;
+          document.getElementById(`pdPrecio${prefix}`).textContent = p.precio;
+          document.getElementById(`pdHorario${prefix}`).textContent = p.horario;
+          document.getElementById(`pdNivel${prefix}`).textContent = p.nivel;
+          document.getElementById(`pdTel${prefix}`).textContent = p.tel;
+          document.getElementById(`pdSvcs${prefix}`).innerHTML = p.servicios.map(s => `<span class="pd-svc">${s}</span>`).join('');
+          document.getElementById(`pdMaps${prefix}`).href = `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
+          document.getElementById(`pdFav${prefix}`).classList.toggle('on', store.isFavPark(p.id));
+          renderReviewsPanel(prefix, p.id);
+        };
+
+        // Mostrar el panel correcto según el tamaño de pantalla
+        fillPanel('D'); fillPanel('M');
+        if (isDesktop()) {
+          document.getElementById('parkDetailDesktop').classList.add('show');
+        } else {
+          const detail = document.getElementById('parkDetailMobile');
+          detail.classList.add('show');
+          detail.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        if (map) map.flyTo([p.lat, p.lng], 12, { duration: .8 });
+      }
+
+      function closePD() {
+        document.getElementById('parkDetailMobile').classList.remove('show');
+        document.getElementById('parkDetailDesktop').classList.remove('show');
+        if (activePark) {
+          const card = document.getElementById(`pk-${activePark}`);
+          if (card) card.classList.remove('on');
+          if (markers[activePark]) markers[activePark].setIcon(getIcon(false));
+          activePark = null;
+        }
+      }
+
+      // --- Favorito del parque activo ---
+      function toggleFav() {
+        if (!activePark) return;
+        store.toggleFavPark(activePark);
+        document.getElementById('pdFavM').classList.toggle('on', store.isFavPark(activePark));
+        document.getElementById('pdFavD').classList.toggle('on', store.isFavPark(activePark));
+        renderParks(activeFilter, document.getElementById('mapSearch').value);
+        const c = document.getElementById(`pk-${activePark}`);
+        if (c) c.classList.add('on');
+      }
+
+      // --- Reseñas: render del bloque en un panel (M o D) ---
+      function renderReviewsPanel(prefix, parkId) {
+        const box = document.getElementById(`pdReviews${prefix}`);
+        const stats = store.ratingStats(parkId);
+        const reviews = store.getReviews(parkId);
+        const summary = stats.count
+          ? `<div class="pd-rating"><span class="pd-stars">${starsHTML(stats.avg)}</span><span class="pd-rating-txt">${stats.avg} · ${stats.count} reseña${stats.count !== 1 ? 's' : ''}</span></div>`
+          : `<div class="pd-rv-empty">Todavía no hay reseñas. ¡Sé el primero!</div>`;
+        const list = reviews.slice(0, 4).map(r => `
+          <div class="pd-rv">
+            <div class="pd-rv-top">
+              <span class="pd-rv-name">${esc(r.name)}</span>
+              <span class="pd-rv-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+            </div>
+            ${r.text ? `<div class="pd-rv-text">${esc(r.text)}</div>` : ''}
+          </div>`).join('');
+        box.innerHTML = `
+          <div class="pd-rv-title">Reseñas</div>
+          ${summary}
+          ${list}
+          <form class="pd-rv-form" onsubmit="return submitReview(event, '${prefix}', ${parkId})">
+            <div class="pd-star-pick" id="starPick${prefix}">
+              ${[1,2,3,4,5].map(n => `<span onclick="pickStar('${prefix}', ${n})" data-n="${n}">★</span>`).join('')}
+            </div>
+            <input class="pd-rv-input" id="rvName${prefix}" required maxlength="30" placeholder="Tu nombre" />
+            <input class="pd-rv-input" id="rvText${prefix}" maxlength="160" placeholder="¿Qué te pareció el parque? (opcional)" />
+            <button class="pd-rv-send" type="submit">Publicar reseña</button>
+          </form>`;
+        pickedStars = 0;
+      }
+
+      function pickStar(prefix, n) {
+        pickedStars = n;
+        document.querySelectorAll(`#starPick${prefix} span`).forEach(s => {
+          s.classList.toggle('on', Number(s.dataset.n) <= n);
+        });
+      }
+
+      function submitReview(e, prefix, parkId) {
+        e.preventDefault();
+        if (!pickedStars) { alert('Elegí cuántas estrellas le ponés.'); return false; }
+        const name = document.getElementById(`rvName${prefix}`).value.trim();
+        const text = document.getElementById(`rvText${prefix}`).value.trim();
+        store.addReview(parkId, { name, rating: pickedStars, text });
+        // Refrescar ambos paneles y las tarjetas de la lista
+        renderReviewsPanel('M', parkId);
+        renderReviewsPanel('D', parkId);
+        renderParks(activeFilter, document.getElementById('mapSearch').value);
+        const c = document.getElementById(`pk-${parkId}`);
+        if (c) c.classList.add('on');
+        return false;
+      }
+
+      function mfFilter(f, btn) {
+        document.querySelectorAll('.mf-btn').forEach(b => b.classList.remove('on'));
+        btn.classList.add('on');
+        activeFilter = f;
+        renderParks(f, document.getElementById('mapSearch').value);
+      }
+
+      document.getElementById('mapSearch').addEventListener('input', e => {
+        renderParks(activeFilter, e.target.value);
+      });
+
+      document.getElementById('mapReset').addEventListener('click', () => {
+        closePD();
+        fitToParks(currentList, true);
+      });
+
+      // Arranque: el mapa se inicializa SIEMPRE (mobile y desktop)
+      initMap();
+      renderParks();
+
+      // Reajustar el mapa cuando cambia el tamaño de la ventana
+      let rt;
+      window.addEventListener('resize', () => {
+        clearTimeout(rt);
+        rt = setTimeout(() => { if (map) { map.invalidateSize(); fitToParks(currentList, false); } }, 200);
+      });
+      // Asegurar render correcto del mapa tras el primer layout
+      window.addEventListener('load', () => { if (map) map.invalidateSize(); });
+
+      const toggle = document.querySelector('.nav-toggle');
+      const nav = document.getElementById('main-nav');
+      toggle.addEventListener('click', () => {
+        const open = nav.classList.toggle('is-open');
+        toggle.setAttribute('aria-expanded', open);
+      });
+    </script>
+
+  </body>
+</html>

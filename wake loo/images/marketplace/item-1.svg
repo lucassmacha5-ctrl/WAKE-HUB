@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Tabla">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="75%">
+      <stop offset="0%" stop-color="#1c1c1c"/>
+      <stop offset="100%" stop-color="#0b0b0b"/>
+    </radialGradient>
+    <linearGradient id="ac" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#CCFF00"/>
+      <stop offset="100%" stop-color="#CCFF00" stop-opacity="0.65"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <text x="200" y="225" font-family="Arial Narrow, Arial, sans-serif" font-size="120" font-weight="900"
+        fill="#ffffff" fill-opacity="0.035" text-anchor="middle" letter-spacing="2">TABLA</text>
+  <g transform="rotate(-18 200 150)">
+      <rect x="40" y="132" width="320" height="46" rx="23" fill="url(#ac)"/>
+      <rect x="40" y="132" width="320" height="46" rx="23" fill="none" stroke="#0d0d0d" stroke-opacity="0.25" stroke-width="2"/>
+      <rect x="150" y="138" width="40" height="34" rx="8" fill="#0d0d0d" fill-opacity="0.45"/>
+      <rect x="210" y="138" width="40" height="34" rx="8" fill="#0d0d0d" fill-opacity="0.45"/>
+      <rect x="120" y="153" width="160" height="4" rx="2" fill="#0d0d0d" fill-opacity="0.35"/>
+      <path d="M58 178 l-8 18 16 0 z" fill="#CCFF00"/>
+      <path d="M342 178 l8 18 -16 0 z" fill="#CCFF00"/>
+    </g>
+  <rect x="0" y="0" width="400" height="4" fill="#CCFF00"/>
+</svg>

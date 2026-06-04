@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WakeHub — Tu punto de conexión con el wakeboard</title>
+    <meta name="description" content="WakeHub centraliza el ecosistema del wakeboard argentino: mapa de parques, comunidad de riders, marketplace y pases en un solo lugar." />
+    <link rel="icon" href="images/logo.jpg" type="image/jpeg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="WakeHub — Tu punto de conexión con el wakeboard" />
+    <meta property="og:description" content="Mapa de parques, comunidad de riders, marketplace y pases del wakeboard argentino." />
+    <meta property="og:image" content="images/logo.jpg" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="stylesheet" href="css/estilos.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+
+      /* Estilos específicos del Home. Lo compartido vive en css/estilos.css */
+
+      /* ── HERO ── */
+      .hero {
+        border-top: 3px solid var(--fluo);
+        padding: 40px 16px 48px;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero::after {
+        content: 'WAKE';
+        position: absolute;
+        right: -16px;
+        bottom: -20px;
+        font-family: var(--font-display);
+        font-size: 120px;
+        font-weight: 900;
+        color: rgba(255,255,255,.025);
+        line-height: 1;
+        pointer-events: none;
+        user-select: none;
+      }
+      .hero-tag {
+        display: inline-block;
+        background: var(--fluo);
+        color: var(--negro);
+        font-size: 8px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .18em;
+        padding: 4px 10px;
+        border-radius: 2px;
+        margin-bottom: 18px;
+      }
+      .hero h1 {
+        font-family: var(--font-display);
+        font-size: 56px;
+        font-weight: 900;
+        line-height: .88;
+        text-transform: uppercase;
+        margin-bottom: 16px;
+      }
+      .hero h1 em { color: var(--fluo); font-style: normal; display: block; }
+      .hero-sub {
+        font-size: 14px;
+        color: rgba(255,255,255,.65);
+        line-height: 1.7;
+        margin-bottom: 28px;
+        max-width: 340px;
+      }
+      .hero-btns { display: flex; flex-direction: column; gap: 10px; }
+      .hero-scroll {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 24px;
+      }
+      .hero-scroll-txt {
+        font-size: 8px;
+        font-weight: 700;
+        letter-spacing: .2em;
+        color: rgba(255,255,255,.2);
+        text-transform: uppercase;
+      }
+      .hero-scroll-line { width: 32px; height: 1px; background: var(--fluo); }
+
+      /* ── INTRO ── */
+      .intro {
+        background: var(--negro-suave);
+        border-top: 3px solid var(--fluo);
+        padding: 36px 16px;
+      }
+      .section-label {
+        font-size: 8px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .2em;
+        color: var(--fluo);
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .section-label::before {
+        content: '';
+        display: block;
+        width: 16px;
+        height: 1px;
+        background: var(--fluo);
+      }
+      .intro h2 {
+        font-family: var(--font-display);
+        font-size: 28px;
+        font-weight: 900;
+        text-transform: uppercase;
+        line-height: 1;
+        margin-bottom: 12px;
+      }
+      .intro > p {
+        font-size: 13px;
+        color: rgba(255,255,255,.6);
+        line-height: 1.75;
+        margin-bottom: 20px;
+      }
+      .intro-items { display: flex; flex-direction: column; gap: 10px; }
+      .intro-item {
+        display: flex;
+        gap: 12px;
+        padding: 14px;
+        background: rgba(255,255,255,.03);
+        border: 1px solid rgba(255,255,255,.06);
+        border-radius: 6px;
+        align-items: flex-start;
+      }
+      .intro-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--fluo);
+        flex-shrink: 0;
+        margin-top: 4px;
+      }
+      .intro-item-title {
+        font-family: var(--font-display);
+        font-size: 14px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        margin-bottom: 2px;
+      }
+      .intro-item-desc { font-size: 11px; color: rgba(255,255,255,.55); line-height: 1.5; }
+
+      /* ── CARDS ── */
+      .features { padding: 36px 16px; border-top: 1px solid rgba(255,255,255,.06); }
+      .section-title {
+        font-family: var(--font-display);
+        font-size: 28px;
+        font-weight: 900;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+        line-height: 1;
+      }
+      .cards-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1px;
+        background: rgba(255,255,255,.06);
+        border: 1px solid rgba(255,255,255,.06);
+      }
+      .card {
+        background: var(--negro);
+        padding: 20px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .card-num {
+        font-family: var(--font-display);
+        font-size: 36px;
+        font-weight: 900;
+        color: rgba(255,255,255,.05);
+        line-height: 1;
+      }
+      .card h3 {
+        font-family: var(--font-display);
+        font-size: 15px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        line-height: 1.1;
+      }
+      .card p { font-size: 11px; color: rgba(255,255,255,.55); line-height: 1.5; flex: 1; }
+      .card-link { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--fluo); }
+
+      /* ── STATS ── */
+      .stats { background: var(--fluo); padding: 28px 16px; }
+      .stats-inner { display: none; }
+      .stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1px;
+        background: rgba(0,0,0,.1);
+      }
+      .stat { background: var(--fluo); padding: 16px; text-align: center; }
+      .stat-num {
+        font-family: var(--font-display);
+        font-size: 40px;
+        font-weight: 900;
+        color: var(--negro);
+        line-height: 1;
+      }
+      .stat-lbl {
+        font-size: 9px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        color: rgba(0,0,0,.45);
+        margin-top: 2px;
+      }
+
+      /* ── GRAY SECTION ── */
+      .gray-section { background: var(--gris); padding: 36px 16px; border-top: 1px solid rgba(255,255,255,.06); }
+      .gray-section h3 {
+        font-family: var(--font-display);
+        font-size: 26px;
+        font-weight: 900;
+        text-transform: uppercase;
+        line-height: 1;
+        margin-bottom: 10px;
+      }
+      .gray-section > p { font-size: 13px; color: rgba(255,255,255,.6); line-height: 1.7; margin-bottom: 20px; }
+      .gray-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .gray-card {
+        background: #171717;
+        border: 1px solid rgba(255,255,255,.05);
+        border-radius: 6px;
+        padding: 14px;
+        display: flex;
+        gap: 10px;
+      }
+      .gray-icon { font-size: 16px; flex-shrink: 0; line-height: 1; }
+      .gray-card-title {
+        font-family: var(--font-display);
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        margin-bottom: 3px;
+      }
+      .gray-card-desc { font-size: 10px; color: rgba(255,255,255,.55); line-height: 1.4; }
+
+      /* ── CTA ── */
+      .cta-section {
+        background: var(--negro);
+        padding: 56px 16px;
+        text-align: center;
+        border-top: 1px solid rgba(255,255,255,.06);
+        position: relative;
+        overflow: hidden;
+      }
+      .cta-section::before {
+        content: 'HUB';
+        position: absolute;
+        font-family: var(--font-display);
+        font-size: 120px;
+        font-weight: 900;
+        color: rgba(255,255,255,.018);
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        line-height: 1;
+      }
+      .cta-label {
+        font-size: 8px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .2em;
+        color: var(--fluo);
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+      .cta-label::before, .cta-label::after {
+        content: '';
+        display: block;
+        width: 24px;
+        height: 1px;
+        background: var(--fluo);
+      }
+      .cta-section h2 {
+        font-family: var(--font-display);
+        font-size: 36px;
+        font-weight: 900;
+        text-transform: uppercase;
+        line-height: .92;
+        margin-bottom: 14px;
+        position: relative;
+      }
+      .cta-section p {
+        font-size: 13px;
+        color: rgba(255,255,255,.6);
+        line-height: 1.7;
+        margin-bottom: 24px;
+        position: relative;
+      }
+
+      /* ── TABLET / DESKTOP ── */
+      @media (min-width: 768px) {
+        .hero { padding: 80px 40px; }
+        .hero::after { font-size: 260px; right: -10px; bottom: -20px; }
+        .hero h1 { font-size: 96px; max-width: 700px; }
+        .hero-sub { font-size: 15px; max-width: 400px; }
+        .hero-btns { flex-direction: row; gap: 16px; }
+        .btn-primary, .btn-secondary { width: auto; display: inline-block; }
+
+        .intro { padding: 80px 40px; }
+        .intro-inner {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 80px;
+          align-items: center;
+          max-width: 1020px;
+          margin: 0 auto;
+        }
+        .intro h2 { font-size: 38px; }
+
+        .features { padding: 80px 40px; }
+        .features-inner { max-width: 1020px; margin: 0 auto; }
+        .section-title { font-size: 42px; margin-bottom: 36px; }
+        .cards-grid { grid-template-columns: repeat(4, 1fr); }
+        .card { padding: 32px 24px; }
+        .card-num { font-size: 52px; }
+        .card h3 { font-size: 20px; }
+        .card p { font-size: 12px; }
+
+        .stats { padding: 52px 40px; }
+        .stats-inner {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          max-width: 1020px;
+          margin: 0 auto;
+        }
+        .stats-grid { display: none; }
+        .stat { flex: 1; padding: 0 32px; background: transparent; }
+        .stat + .stat { border-left: 1px solid rgba(0,0,0,.1); }
+        .stat-num { font-size: 64px; }
+        .stat-lbl { font-size: 10px; }
+
+        .gray-section { padding: 80px 40px; }
+        .gray-inner {
+          display: grid;
+          grid-template-columns: 360px 1fr;
+          gap: 80px;
+          align-items: start;
+          max-width: 1020px;
+          margin: 0 auto;
+        }
+        .gray-section h3 { font-size: 38px; }
+        .gray-grid { grid-template-columns: 1fr 1fr; }
+
+        .cta-section { padding: 100px 40px; }
+        .cta-section::before { font-size: 300px; }
+        .cta-section h2 { font-size: 72px; }
+        .cta-section p { font-size: 14px; max-width: 380px; margin-inline: auto; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <header class="site-header">
+      <a href="index.html" class="logo">
+        <img src="images/logo.jpg" alt="WakeHub" />
+        <span class="logo-text">Wake<span class="logo-accent">Hub</span></span>
+      </a>
+      <button class="nav-toggle" aria-label="Abrir menú" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="main-nav" id="main-nav">
+        <ul>
+          <li><a href="index.html" class="active">Inicio</a></li>
+          <li><a href="mapa.html">Mapa</a></li>
+          <li><a href="wakebros.html">Wakebros</a></li>
+          <li><a href="marketplace.html">Marketplace</a></li>
+          <li><a href="pases.html">Pases</a></li>
+          <li><a href="mi-wakehub.html">Mi WakeHub</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+
+      <section class="hero">
+        <p class="hero-tag">La plataforma del wakeboard argentino</p>
+        <h1>TU PUNTO DE<em>CONEXIÓN</em>CON EL WAKE</h1>
+        <p class="hero-sub">Descubrí parques, conectá con riders y elegí dónde vivir tu próxima sesión.</p>
+        <div class="hero-btns">
+          <a href="mapa.html" class="btn-primary">Explorar el mapa</a>
+          <a href="wakebros.html" class="btn-secondary">Unirme a la comunidad</a>
+        </div>
+        <div class="hero-scroll">
+          <span class="hero-scroll-txt">Scroll</span>
+          <div class="hero-scroll-line"></div>
+        </div>
+      </section>
+
+      <section class="intro">
+        <div class="intro-inner">
+          <div>
+            <p class="section-label">¿Qué es WakeHub?</p>
+            <h2>Descubrí lugares y conectá con riders</h2>
+            <p>WakeHub centraliza todo el ecosistema del wakeboard argentino en un solo lugar.</p>
+          </div>
+          <div class="intro-items">
+            <div class="intro-item">
+              <div class="intro-dot"></div>
+              <div>
+                <div class="intro-item-title">Información centralizada</div>
+                <div class="intro-item-desc">Parques, precios y horarios sin buscar en mil páginas.</div>
+              </div>
+            </div>
+            <div class="intro-item">
+              <div class="intro-dot"></div>
+              <div>
+                <div class="intro-item-title">Comunidad activa</div>
+                <div class="intro-item-desc">Conectá con riders y compartí sesiones.</div>
+              </div>
+            </div>
+            <div class="intro-item">
+              <div class="intro-dot"></div>
+              <div>
+                <div class="intro-item-title">Marketplace</div>
+                <div class="intro-item-desc">Comprá y vendé equipamiento entre riders.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="features">
+        <div class="features-inner">
+          <p class="section-label">Secciones</p>
+          <h2 class="section-title">¿Qué encontrás en WakeHub?</h2>
+          <div class="cards-grid">
+            <article class="card">
+              <div class="card-num">01</div>
+              <h3>Mapa de parques</h3>
+              <p>Ubicación, precios y nivel de todos los wakeparks del país.</p>
+              <a href="mapa.html" class="card-link">Ver mapa →</a>
+            </article>
+            <article class="card">
+              <div class="card-num">02</div>
+              <h3>Wakebros</h3>
+              <p>Comunidad de riders para compartir sesiones.</p>
+              <a href="wakebros.html" class="card-link">Ver comunidad →</a>
+            </article>
+            <article class="card">
+              <div class="card-num">03</div>
+              <h3>Marketplace</h3>
+              <p>Comprá y vendé equipamiento entre riders.</p>
+              <a href="marketplace.html" class="card-link">Ir al marketplace →</a>
+            </article>
+            <article class="card">
+              <div class="card-num">04</div>
+              <h3>Pases</h3>
+              <p>Reservá turnos en parques online.</p>
+              <a href="pases.html" class="card-link">Ver pases →</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats">
+        <div class="stats-grid">
+          <div class="stat"><div class="stat-num">+15</div><div class="stat-lbl">Parques</div></div>
+          <div class="stat"><div class="stat-num">1.2K</div><div class="stat-lbl">Riders</div></div>
+          <div class="stat"><div class="stat-num">100%</div><div class="stat-lbl">Verificado</div></div>
+          <div class="stat"><div class="stat-num">#1</div><div class="stat-lbl">Plataforma</div></div>
+        </div>
+        <div class="stats-inner">
+          <div class="stat"><div class="stat-num">+15</div><div class="stat-lbl">Parques en Argentina</div></div>
+          <div class="stat"><div class="stat-num">1.2K</div><div class="stat-lbl">Riders en la comunidad</div></div>
+          <div class="stat"><div class="stat-num">100%</div><div class="stat-lbl">Información verificada</div></div>
+          <div class="stat"><div class="stat-num">#1</div><div class="stat-lbl">Plataforma del wakeboard</div></div>
+        </div>
+      </section>
+
+      <div class="marquee">
+        <div class="marquee-track">
+          <div class="marquee-item">Pampa Cable Park<em>✦</em></div>
+          <div class="marquee-item">Wakebros<em>✦</em></div>
+          <div class="marquee-item">Bairex Park<em>✦</em></div>
+          <div class="marquee-item">Oasis Wakepark<em>✦</em></div>
+          <div class="marquee-item">Riders<em>✦</em></div>
+          <div class="marquee-item">Argentina<em>✦</em></div>
+          <div class="marquee-item">Molino Wakepark<em>✦</em></div>
+          <div class="marquee-item">Pampa Cable Park<em>✦</em></div>
+          <div class="marquee-item">Wakebros<em>✦</em></div>
+          <div class="marquee-item">Bairex Park<em>✦</em></div>
+          <div class="marquee-item">Oasis Wakepark<em>✦</em></div>
+          <div class="marquee-item">Riders<em>✦</em></div>
+          <div class="marquee-item">Argentina<em>✦</em></div>
+          <div class="marquee-item">Molino Wakepark<em>✦</em></div>
+        </div>
+      </div>
+
+      <section class="gray-section">
+        <div class="gray-inner">
+          <div>
+            <p class="section-label">¿Por qué WakeHub?</p>
+            <h3>Todo en un solo lugar</h3>
+            <p>Sin buscar en mil páginas. Toda la info del wakeboard argentino, organizada y clara.</p>
+          </div>
+          <div class="gray-grid">
+            <div class="gray-card">
+              <div class="gray-icon">📍</div>
+              <div>
+                <div class="gray-card-title">Ubicación</div>
+                <div class="gray-card-desc">Mapa con todos los parques</div>
+              </div>
+            </div>
+            <div class="gray-card">
+              <div class="gray-icon">💰</div>
+              <div>
+                <div class="gray-card-title">Precios</div>
+                <div class="gray-card-desc">Tarifas actualizadas</div>
+              </div>
+            </div>
+            <div class="gray-card">
+              <div class="gray-icon">🎯</div>
+              <div>
+                <div class="gray-card-title">Nivel</div>
+                <div class="gray-card-desc">Principiante a avanzado</div>
+              </div>
+            </div>
+            <div class="gray-card">
+              <div class="gray-icon">⭐</div>
+              <div>
+                <div class="gray-card-title">Reseñas</div>
+                <div class="gray-card-desc">Opiniones de riders reales</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cta-section">
+        <p class="cta-label">Empezá ahora</p>
+        <h2>¿LISTO PARA TU PRÓXIMA SESIÓN?</h2>
+        <p>Encontrá el parque ideal y conectate con la comunidad wakeboard.</p>
+        <a href="mapa.html" class="btn-primary" style="max-width:280px;margin:0 auto;">Explorar ahora</a>
+      </section>
+
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-top">
+          <div>
+            <p class="footer-logo">Wake<span>Hub</span></p>
+            <p class="footer-tagline">Tu punto de conexión con el wakeboard</p>
+          </div>
+          <nav class="footer-nav">
+            <a href="index.html">Inicio</a>
+            <a href="mapa.html">Mapa</a>
+            <a href="wakebros.html">Wakebros</a>
+            <a href="marketplace.html">Marketplace</a>
+            <a href="pases.html">Pases</a>
+            <a href="mi-wakehub.html">Mi WakeHub</a>
+          </nav>
+        </div>
+        <div class="footer-bottom">
+          <p class="footer-copy">© 2026 WakeHub — Proyecto académico · Lucas Machado</p>
+          <div class="footer-badge">MVP v1.0</div>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const toggle = document.querySelector('.nav-toggle');
+      const nav = document.getElementById('main-nav');
+      toggle.addEventListener('click', () => {
+        const open = nav.classList.toggle('is-open');
+        toggle.setAttribute('aria-expanded', open);
+      });
+    </script>
+
+  </body>
+</html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WakeHub — Mi WakeHub</title>
+    <meta name="description" content="Tu actividad en WakeHub: parques y artículos favoritos, reservas, sesiones y reseñas, todo en un solo lugar." />
+    <link rel="icon" href="images/logo.jpg" type="image/jpeg" />
+    <link rel="stylesheet" href="css/estilos.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      /* Estilos específicos de Mi WakeHub. Lo compartido vive en css/estilos.css */
+      .wrap { max-width: 1020px; margin: 0 auto; }
+
+      /* Resumen de actividad */
+      .mw-summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: rgba(255,255,255,.06); border-top: 1px solid rgba(255,255,255,.06); border-bottom: 1px solid rgba(255,255,255,.06); }
+      .mw-stat { background: var(--negro); padding: 18px 14px; text-align: center; }
+      .mw-stat-num { font-family: var(--font-display); font-size: 34px; font-weight: 900; color: var(--fluo); line-height: 1; }
+      .mw-stat-lbl { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: rgba(255,255,255,.5); margin-top: 3px; }
+
+      /* Secciones */
+      .mw-section { padding: 28px 16px; border-top: 1px solid rgba(255,255,255,.06); }
+      .mw-section h2 { font-family: var(--font-display); font-size: 24px; font-weight: 900; text-transform: uppercase; line-height: 1; margin-bottom: 4px; }
+      .mw-section-sub { font-size: 12px; color: rgba(255,255,255,.5); margin-bottom: 16px; }
+
+      /* Empty global */
+      .mw-empty-all { padding: 56px 20px; text-align: center; }
+      .mw-empty-all .mw-emoji { font-size: 44px; }
+      .mw-empty-all h2 { font-family: var(--font-display); font-size: 28px; font-weight: 900; text-transform: uppercase; margin: 12px 0 8px; }
+      .mw-empty-all p { font-size: 13px; color: rgba(255,255,255,.6); line-height: 1.7; max-width: 420px; margin: 0 auto 22px; }
+      .mw-empty-btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+      .mw-empty-btns a { width: auto; display: inline-block; }
+
+      /* Grillas de favoritos */
+      .mw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .mw-card { background: #111; border: 1px solid rgba(255,255,255,.07); border-radius: 10px; padding: 14px; position: relative; display: flex; flex-direction: column; gap: 4px; }
+      .mw-card .mw-x { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.15); color: rgba(255,255,255,.6); width: 24px; height: 24px; border-radius: 50%; font-size: 13px; cursor: pointer; line-height: 1; }
+      .mw-card .mw-x:hover { border-color: #ff6b6b; color: #ff6b6b; }
+      .mw-card-name { font-family: var(--font-display); font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; line-height: 1.1; padding-right: 26px; }
+      .mw-card-meta { font-size: 11px; color: rgba(255,255,255,.5); }
+      .mw-card-price { font-family: var(--font-display); font-size: 17px; font-weight: 900; color: var(--fluo); }
+      .mw-card-link { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--fluo); margin-top: 4px; }
+      .mw-thumb { aspect-ratio: 4/3; border-radius: 6px; background: #0d0d0d; object-fit: cover; width: 100%; margin-bottom: 4px; }
+
+      /* Listas (reservas / sesiones / reseñas) */
+      .mw-list { display: flex; flex-direction: column; gap: 10px; }
+      .mw-row { background: #111; border: 1px solid rgba(255,255,255,.08); border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .mw-row.fav { border-color: rgba(204,255,0,.18); }
+      .mw-row-info { font-size: 12px; color: rgba(255,255,255,.6); line-height: 1.5; }
+      .mw-row-info strong { color: #fff; font-family: var(--font-display); font-size: 15px; text-transform: uppercase; letter-spacing: .03em; display: block; }
+      .mw-row-info .mw-accent { color: var(--fluo); font-weight: 700; }
+      .mw-row-info .mw-stars { color: var(--fluo); letter-spacing: 1px; }
+      .mw-btn-ghost { background: none; border: 1px solid rgba(255,255,255,.18); color: rgba(255,255,255,.6); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 7px 12px; border-radius: 100px; cursor: pointer; flex-shrink: 0; }
+      .mw-btn-ghost:hover { border-color: #ff6b6b; color: #ff6b6b; }
+
+      @media (min-width: 768px) {
+        .mw-summary { grid-template-columns: repeat(4, 1fr); }
+        .mw-stat { padding: 28px; }
+        .mw-stat-num { font-size: 48px; }
+        .mw-section { padding: 48px 40px; }
+        .mw-section .wrap { }
+        .mw-section h2 { font-size: 32px; }
+        .mw-grid { grid-template-columns: repeat(4, 1fr); }
+      }
+    </style>
+  </head>
+  <body>
+
+    <header class="site-header">
+      <a href="index.html" class="logo">
+        <img src="images/logo.jpg" alt="WakeHub" />
+        <span class="logo-text">Wake<span class="logo-accent">Hub</span></span>
+      </a>
+      <button class="nav-toggle" aria-label="Abrir menú" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="main-nav" id="main-nav">
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="mapa.html">Mapa</a></li>
+          <li><a href="wakebros.html">Wakebros</a></li>
+          <li><a href="marketplace.html">Marketplace</a></li>
+          <li><a href="pases.html">Pases</a></li>
+          <li><a href="mi-wakehub.html" class="active">Mi WakeHub</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+
+      <section class="page-hero">
+        <div class="wrap">
+          <div class="page-hero-label">Tu actividad</div>
+          <h1>Mi WakeHub</h1>
+          <p>Tus parques y artículos favoritos, tus reservas, tus sesiones y tus reseñas, todo en un solo lugar.</p>
+        </div>
+      </section>
+
+      <section class="mw-summary" id="mwSummary"></section>
+
+      <div id="mwContent"></div>
+
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-top">
+          <div>
+            <p class="footer-logo">Wake<span>Hub</span></p>
+            <p class="footer-tagline">Tu punto de conexión con el wakeboard</p>
+          </div>
+          <nav class="footer-nav">
+            <a href="index.html">Inicio</a>
+            <a href="mapa.html">Mapa</a>
+            <a href="wakebros.html">Wakebros</a>
+            <a href="marketplace.html">Marketplace</a>
+            <a href="pases.html">Pases</a>
+            <a href="mi-wakehub.html">Mi WakeHub</a>
+          </nav>
+        </div>
+        <div class="footer-bottom">
+          <p class="footer-copy">© 2026 WakeHub — Proyecto académico · Lucas Machado</p>
+          <div class="footer-badge">MVP v1.0</div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/store.js"></script>
+    <script>
+      const store = WAKEHUB.store;
+      const PARKS = WAKEHUB.parks;
+      const money = WAKEHUB.fmtMoney;
+      const CATS = { tabla:'Tabla', botas:'Botas', chaleco:'Chaleco', cuerda:'Cuerda', accesorio:'Accesorio' };
+      const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+      // --- Recolectar todos los datos del navegador ---
+      function favParks() {
+        return store.read(store.KEYS.favParks, []).map(id => WAKEHUB.parkById(id)).filter(Boolean);
+      }
+      function favItems() {
+        const favs = store.read(store.KEYS.favItems, []);
+        const all = store.read(store.KEYS.market, []);
+        return all.filter(i => favs.includes(i.id));
+      }
+      function myReviews() {
+        const out = [];
+        PARKS.forEach(p => store.getReviews(p.id).forEach(r => out.push(Object.assign({ parkName: p.name }, r))));
+        return out.sort((a, b) => b.date - a.date);
+      }
+      function fmtDate(d) {
+        return new Date(d + 'T00:00').toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'long' });
+      }
+
+      // --- Render principal ---
+      function renderAll() {
+        const fp = favParks(), fi = favItems(), res = store.getReservas(), ses = store.getSessions(), rev = myReviews();
+
+        // Resumen
+        document.getElementById('mwSummary').innerHTML = `
+          <div class="mw-stat"><div class="mw-stat-num">${fp.length + fi.length}</div><div class="mw-stat-lbl">Favoritos</div></div>
+          <div class="mw-stat"><div class="mw-stat-num">${res.length}</div><div class="mw-stat-lbl">Reservas</div></div>
+          <div class="mw-stat"><div class="mw-stat-num">${ses.length}</div><div class="mw-stat-lbl">Sesiones</div></div>
+          <div class="mw-stat"><div class="mw-stat-num">${rev.length}</div><div class="mw-stat-lbl">Reseñas</div></div>`;
+
+        const cont = document.getElementById('mwContent');
+
+        // Nada todavía
+        if (!fp.length && !fi.length && !res.length && !ses.length && !rev.length) {
+          cont.innerHTML = `
+            <div class="mw-empty-all">
+              <div class="mw-emoji">🤙</div>
+              <h2>Todavía no hay nada por acá</h2>
+              <p>Guardá parques y artículos como favoritos, reservá un turno o publicá una sesión. Todo lo tuyo va a aparecer en esta página.</p>
+              <div class="mw-empty-btns">
+                <a href="mapa.html" class="btn-primary">Explorar parques</a>
+                <a href="pases.html" class="btn-secondary">Ver pases</a>
+              </div>
+            </div>`;
+          return;
+        }
+
+        let html = '';
+
+        // Parques favoritos
+        if (fp.length) {
+          html += section('Parques favoritos', 'Los wakeparks que guardaste.', `
+            <div class="mw-grid">${fp.map(p => `
+              <div class="mw-card">
+                <button class="mw-x" type="button" onclick="rmFavPark(${p.id})" aria-label="Quitar de favoritos">✕</button>
+                <div class="mw-card-name">${esc(p.name)}</div>
+                <div class="mw-card-meta">📍 ${esc(p.city)}, ${esc(p.prov)}</div>
+                <div class="mw-card-meta">${esc(p.precio)}</div>
+                <a class="mw-card-link" href="mapa.html">Ver en el mapa →</a>
+              </div>`).join('')}</div>`);
+        }
+
+        // Artículos guardados
+        if (fi.length) {
+          html += section('Artículos guardados', 'Equipo del marketplace que te gustó.', `
+            <div class="mw-grid">${fi.map(i => `
+              <div class="mw-card">
+                <button class="mw-x" type="button" onclick="rmFavItem(${i.id})" aria-label="Quitar de favoritos">✕</button>
+                ${i.img ? `<img class="mw-thumb" src="${i.img}" alt="${esc(i.name)}" />` : ''}
+                <div class="mw-card-name">${esc(i.name)}${i.sold ? ' (vendido)' : ''}</div>
+                <div class="mw-card-meta">${esc(CATS[i.cat] || i.cat)} · ${esc(i.cond)}</div>
+                <div class="mw-card-price">${money(i.price)}</div>
+                <a class="mw-card-link" href="marketplace.html">Ir al marketplace →</a>
+              </div>`).join('')}</div>`);
+        }
+
+        // Mis reservas
+        if (res.length) {
+          html += section('Mis reservas', 'Turnos que reservaste.', `
+            <div class="mw-list">${res.map(r => `
+              <div class="mw-row fav">
+                <div class="mw-row-info">
+                  <strong>${esc(r.paseName)}</strong>
+                  ${esc(r.parkName)} · ${esc(fmtDate(r.date))}<br>
+                  <span class="mw-accent">${money(r.price)}</span> · a nombre de ${esc(r.name)}
+                </div>
+                <button class="mw-btn-ghost" type="button" onclick="cancelReserva(${r.id})">Cancelar</button>
+              </div>`).join('')}</div>`);
+        }
+
+        // Mis sesiones
+        if (ses.length) {
+          html += section('Mis sesiones', 'Sesiones que publicaste o guardaste.', `
+            <div class="mw-list">${ses.map(s => `
+              <div class="mw-row">
+                <div class="mw-row-info">
+                  <strong>${esc(s.park)}</strong>
+                  ${esc(fmtDate(s.date))} · ${esc(s.level)}<br>
+                  👥 <span class="mw-accent">${s.joined.length}${s.cupo ? '/' + s.cupo : ''}</span> riders · organiza ${esc(s.host)}
+                </div>
+                <button class="mw-btn-ghost" type="button" onclick="delSession(${s.id})">Eliminar</button>
+              </div>`).join('')}</div>`);
+        }
+
+        // Mis reseñas
+        if (rev.length) {
+          html += section('Mis reseñas', 'Lo que opinaste de los parques.', `
+            <div class="mw-list">${rev.map(r => `
+              <div class="mw-row">
+                <div class="mw-row-info">
+                  <strong>${esc(r.parkName)}</strong>
+                  <span class="mw-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+                  ${r.text ? '<br>“' + esc(r.text) + '”' : ''}
+                </div>
+              </div>`).join('')}</div>`);
+        }
+
+        cont.innerHTML = html;
+      }
+
+      function section(title, sub, inner) {
+        return `<section class="mw-section"><div class="wrap"><h2>${title}</h2><div class="mw-section-sub">${sub}</div>${inner}</div></section>`;
+      }
+
+      // --- Acciones ---
+      function rmFavPark(id) { store.toggleFavPark(id); renderAll(); }
+      function rmFavItem(id) { store.toggleFavItem(id); renderAll(); }
+      function cancelReserva(id) { if (confirm('¿Cancelar esta reserva?')) { store.removeReserva(id); renderAll(); } }
+      function delSession(id) { if (confirm('¿Eliminar esta sesión?')) { store.removeSession(id); renderAll(); } }
+
+      renderAll();
+
+      // Menú mobile
+      const toggle = document.querySelector('.nav-toggle');
+      const nav = document.getElementById('main-nav');
+      toggle.addEventListener('click', () => {
+        const open = nav.classList.toggle('is-open');
+        toggle.setAttribute('aria-expanded', open);
+      });
+    </script>
+
+  </body>
+</html>

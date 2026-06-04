@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WakeHub — Wakebros, la comunidad de riders</title>
+    <meta name="description" content="Wakebros es la comunidad de riders de WakeHub: conectá con otros wakeboarders, sumate a sesiones y encontrá compañeros para andar en cualquier parque de Argentina." />
+    <link rel="icon" href="images/logo.jpg" type="image/jpeg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="WakeHub — Wakebros, la comunidad de riders" />
+    <meta property="og:description" content="Conectá con riders, sumate a sesiones y encontrá compañeros para andar." />
+    <meta property="og:image" content="images/logo.jpg" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="stylesheet" href="css/estilos.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      /* Estilos específicos de Wakebros. Lo compartido vive en css/estilos.css */
+
+      .wrap { max-width: 1020px; margin: 0 auto; }
+
+      /* STATS comunidad */
+      .wb-stats { background: var(--fluo); padding: 24px 16px; }
+      .wb-stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: rgba(0,0,0,.1); }
+      .wb-stat { background: var(--fluo); padding: 14px; text-align: center; }
+      .wb-stat-num { font-family: var(--font-display); font-size: 38px; font-weight: 900; color: var(--negro); line-height: 1; }
+      .wb-stat-lbl { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: rgba(0,0,0,.5); margin-top: 2px; }
+
+      /* CÓMO FUNCIONA */
+      .steps { padding: 36px 16px; border-top: 1px solid rgba(255,255,255,.06); }
+      .steps h2 { font-family: var(--font-display); font-size: 28px; font-weight: 900; text-transform: uppercase; margin-bottom: 20px; line-height: 1; }
+      .steps-grid { display: grid; gap: 10px; }
+      .step { display: flex; gap: 14px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.06); border-radius: 8px; padding: 16px; align-items: flex-start; }
+      .step-num { font-family: var(--font-display); font-size: 28px; font-weight: 900; color: var(--fluo); line-height: 1; flex-shrink: 0; }
+      .step-title { font-family: var(--font-display); font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 3px; }
+      .step-desc { font-size: 12px; color: rgba(255,255,255,.55); line-height: 1.5; }
+
+      /* RIDERS */
+      .riders { padding: 36px 16px 8px; background: var(--negro-suave); border-top: 3px solid var(--fluo); }
+      .riders h2 { font-family: var(--font-display); font-size: 28px; font-weight: 900; text-transform: uppercase; margin-bottom: 6px; line-height: 1; }
+      .riders > p { font-size: 13px; color: rgba(255,255,255,.55); margin-bottom: 20px; line-height: 1.6; }
+      .riders-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .rider { background: #141414; border: 1px solid rgba(255,255,255,.06); border-radius: 10px; padding: 16px; }
+      .rider-avatar { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, var(--fluo), #7a9900); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 900; font-size: 20px; color: var(--negro); margin-bottom: 10px; }
+      .rider-name { font-family: var(--font-display); font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; line-height: 1.1; }
+      .rider-meta { font-size: 11px; color: rgba(255,255,255,.45); margin: 2px 0 8px; }
+      .rider-level { display: inline-block; font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding: 3px 8px; border-radius: 100px; background: rgba(204,255,0,.1); color: var(--fluo); border: 1px solid rgba(204,255,0,.2); margin-bottom: 10px; }
+      .rider-ig { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--fluo); display: inline-flex; align-items: center; gap: 4px; background: none; border: none; padding: 0; cursor: pointer; font-family: var(--font-body); }
+      .rider-ig:hover { text-decoration: underline; }
+
+      /* MODAL interno (comunidad) */
+      .wb-modal { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
+      .wb-modal.open { display: flex; }
+      .wb-modal-box { background: #111; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; max-width: 420px; width: 100%; padding: 24px; position: relative; }
+      .wb-modal-box h3 { font-family: var(--font-display); font-size: 24px; font-weight: 900; text-transform: uppercase; line-height: 1; margin-bottom: 6px; }
+      .wb-modal-box p { font-size: 12px; color: rgba(255,255,255,.6); line-height: 1.6; margin-bottom: 16px; }
+      .wb-modal-close { position: absolute; top: 14px; right: 16px; background: none; border: none; color: rgba(255,255,255,.5); font-size: 22px; cursor: pointer; line-height: 1; }
+      .wb-field { margin-bottom: 12px; }
+      .wb-field label { display: block; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: rgba(255,255,255,.5); margin-bottom: 5px; }
+      .wb-field input, .wb-field select, .wb-field textarea { width: 100%; box-sizing: border-box; background: #1a1a1a; border: 1px solid rgba(255,255,255,.14); border-radius: 6px; color: #fff; font-family: var(--font-body); font-size: 13px; padding: 10px 12px; }
+      .wb-field textarea { resize: vertical; min-height: 70px; }
+      .wb-submit { width: 100%; background: var(--fluo); color: var(--negro); font-family: var(--font-display); font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; border: none; border-radius: 6px; padding: 13px; cursor: pointer; margin-top: 4px; }
+      .wb-ok { text-align: center; padding: 8px 0; }
+      .wb-ok-icon { font-size: 40px; color: var(--fluo); line-height: 1; margin-bottom: 10px; }
+
+      /* SESIONES */
+      .sessions { padding: 36px 16px; background: var(--negro-suave); border-top: 3px solid var(--fluo); }
+      .sessions-head { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+      .sessions h2 { font-family: var(--font-display); font-size: 28px; font-weight: 900; text-transform: uppercase; line-height: 1; margin: 4px 0; }
+      .sessions-sub { font-size: 13px; color: rgba(255,255,255,.55); line-height: 1.6; }
+      .sessions-new { width: auto; align-self: flex-start; }
+      .sessions-list { display: grid; gap: 10px; }
+      .sessions-empty { border: 1px dashed rgba(255,255,255,.14); border-radius: 12px; padding: 32px 20px; text-align: center; color: rgba(255,255,255,.5); font-size: 13px; line-height: 1.7; }
+      .ses-card { background: #141414; border: 1px solid rgba(255,255,255,.07); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+      .ses-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+      .ses-park { font-family: var(--font-display); font-size: 17px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; line-height: 1.1; }
+      .ses-date { font-size: 11px; color: var(--fluo); font-weight: 700; margin-top: 2px; }
+      .ses-level { font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding: 3px 8px; border-radius: 100px; background: rgba(204,255,0,.1); color: var(--fluo); border: 1px solid rgba(204,255,0,.2); flex-shrink: 0; white-space: nowrap; }
+      .ses-note { font-size: 12px; color: rgba(255,255,255,.6); line-height: 1.5; }
+      .ses-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid rgba(255,255,255,.06); padding-top: 10px; }
+      .ses-riders { font-size: 11px; color: rgba(255,255,255,.55); }
+      .ses-riders b { color: #fff; }
+      .ses-join { background: var(--fluo); color: var(--negro); border: none; border-radius: 6px; font-family: var(--font-display); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 8px 16px; cursor: pointer; flex-shrink: 0; }
+      .ses-join.in { background: transparent; color: var(--fluo); border: 1px solid rgba(204,255,0,.4); cursor: default; }
+      .ses-del { background: none; border: none; color: rgba(255,255,255,.35); font-size: 11px; cursor: pointer; }
+      .ses-del:hover { color: #ff6b6b; }
+
+      @media (min-width: 768px) {
+        .sessions { padding: 64px 40px; }
+        .sessions-head { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+        .sessions h2 { font-size: 38px; }
+        .sessions-list { grid-template-columns: repeat(2, 1fr); }
+      }
+
+      /* CTA */
+      .wb-cta { padding: 48px 16px; text-align: center; border-top: 1px solid rgba(255,255,255,.06); }
+      .wb-cta h2 { font-family: var(--font-display); font-size: 34px; font-weight: 900; text-transform: uppercase; line-height: .95; margin-bottom: 12px; }
+      .wb-cta p { font-size: 13px; color: rgba(255,255,255,.6); line-height: 1.7; margin-bottom: 24px; max-width: 420px; margin-inline: auto; }
+      .wb-cta-btns { display: flex; flex-direction: column; gap: 10px; max-width: 320px; margin: 0 auto; }
+
+      @media (min-width: 768px) {
+        .wb-stats { padding: 36px 40px; }
+        .wb-stats-grid { grid-template-columns: repeat(4, 1fr); max-width: 1020px; margin: 0 auto; }
+        .steps { padding: 72px 40px; }
+        .steps h2 { font-size: 38px; margin-bottom: 32px; }
+        .steps-grid { grid-template-columns: repeat(3, 1fr); }
+        .riders { padding: 72px 40px 40px; }
+        .riders h2 { font-size: 38px; }
+        .riders-grid { grid-template-columns: repeat(4, 1fr); }
+        .wb-cta { padding: 88px 40px; }
+        .wb-cta h2 { font-size: 56px; }
+        .wb-cta-btns { flex-direction: row; justify-content: center; max-width: none; }
+        .wb-cta-btns .btn-primary, .wb-cta-btns .btn-secondary { width: auto; display: inline-block; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <header class="site-header">
+      <a href="index.html" class="logo">
+        <img src="images/logo.jpg" alt="WakeHub" />
+        <span class="logo-text">Wake<span class="logo-accent">Hub</span></span>
+      </a>
+      <button class="nav-toggle" aria-label="Abrir menú" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="main-nav" id="main-nav">
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="mapa.html">Mapa</a></li>
+          <li><a href="wakebros.html" class="active">Wakebros</a></li>
+          <li><a href="marketplace.html">Marketplace</a></li>
+          <li><a href="pases.html">Pases</a></li>
+          <li><a href="mi-wakehub.html">Mi WakeHub</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+
+      <section class="page-hero">
+        <div class="wrap">
+          <div class="page-hero-label">La comunidad</div>
+          <h1>Wakebros</h1>
+          <p>Conectá con riders de todo el país, sumate a sesiones y encontrá con quién andar la próxima vez que vayas al parque. El wakeboard se disfruta más en grupo.</p>
+        </div>
+      </section>
+
+      <section class="wb-stats">
+        <div class="wb-stats-grid">
+          <div class="wb-stat"><div class="wb-stat-num">1.2K</div><div class="wb-stat-lbl">Riders</div></div>
+          <div class="wb-stat"><div class="wb-stat-num">+15</div><div class="wb-stat-lbl">Parques activos</div></div>
+          <div class="wb-stat"><div class="wb-stat-num">+40</div><div class="wb-stat-lbl">Sesiones/mes</div></div>
+          <div class="wb-stat"><div class="wb-stat-num">100%</div><div class="wb-stat-lbl">Gratis</div></div>
+        </div>
+      </section>
+
+      <section class="steps">
+        <div class="wrap">
+          <p class="section-label">Cómo funciona</p>
+          <h2>Sumarte es simple</h2>
+          <div class="steps-grid">
+            <div class="step">
+              <div class="step-num">01</div>
+              <div>
+                <div class="step-title">Creá tu perfil</div>
+                <div class="step-desc">Contá tu nivel, tu parque favorito y qué días solés andar.</div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">02</div>
+              <div>
+                <div class="step-title">Conectá con riders</div>
+                <div class="step-desc">Encontrá gente que anda cerca tuyo o en el mismo nivel.</div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">03</div>
+              <div>
+                <div class="step-title">Armá la sesión</div>
+                <div class="step-desc">Coordinen día y parque, y nos vemos en el agua.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="riders">
+        <div class="wrap">
+          <p class="section-label">Riders destacados</p>
+          <h2>Conocé a la comunidad</h2>
+          <p>Algunos de los riders que ya forman parte de Wakebros.</p>
+          <div class="riders-grid">
+            <article class="rider">
+              <div class="rider-avatar">MF</div>
+              <div class="rider-name">Martín Fernández</div>
+              <div class="rider-meta">Zárate, Bs As</div>
+              <div class="rider-level">Avanzado</div>
+              <div><button class="rider-ig" type="button" onclick="connectRider('Martín Fernández')">Conectar →</button></div>
+            </article>
+            <article class="rider">
+              <div class="rider-avatar">LC</div>
+              <div class="rider-name">Lucía Caballero</div>
+              <div class="rider-meta">La Calera, Córdoba</div>
+              <div class="rider-level">Intermedio</div>
+              <div><button class="rider-ig" type="button" onclick="connectRider('Lucía Caballero')">Conectar →</button></div>
+            </article>
+            <article class="rider">
+              <div class="rider-avatar">JP</div>
+              <div class="rider-name">Juan Pereyra</div>
+              <div class="rider-meta">Rosario, Santa Fe</div>
+              <div class="rider-level">Principiante</div>
+              <div><button class="rider-ig" type="button" onclick="connectRider('Juan Pereyra')">Conectar →</button></div>
+            </article>
+            <article class="rider">
+              <div class="rider-avatar">SR</div>
+              <div class="rider-name">Sofía Ramos</div>
+              <div class="rider-meta">Maipú, Mendoza</div>
+              <div class="rider-level">Avanzado</div>
+              <div><button class="rider-ig" type="button" onclick="connectRider('Sofía Ramos')">Conectar →</button></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="sessions">
+        <div class="wrap">
+          <div class="sessions-head">
+            <div>
+              <p class="section-label">Próximas sesiones</p>
+              <h2>Andá en banda</h2>
+              <p class="sessions-sub">Publicá cuándo vas a un parque y sumá riders, o unite a una sesión ya armada.</p>
+            </div>
+            <button type="button" class="btn-primary sessions-new" onclick="openSession()">+ Publicar sesión</button>
+          </div>
+          <div class="sessions-list" id="sessionsList"></div>
+        </div>
+      </section>
+
+      <section class="wb-cta">
+        <p class="section-label" style="justify-content:center;">Sumate gratis</p>
+        <h2>¿Listo para andar en banda?</h2>
+        <p>Unite a la comunidad de Wakebros y encontrá tu próxima sesión. Sin costo, solo ganas de andar.</p>
+        <div class="wb-cta-btns">
+          <button type="button" class="btn-primary" onclick="openJoin()">Crear mi perfil de rider</button>
+          <a href="mapa.html" class="btn-secondary">Ver parques</a>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Modal interno de la comunidad -->
+    <div class="wb-modal" id="wbModal" role="dialog" aria-modal="true">
+      <div class="wb-modal-box">
+        <button class="wb-modal-close" type="button" onclick="closeModal()" aria-label="Cerrar">×</button>
+        <div id="wbModalContent"></div>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-top">
+          <div>
+            <p class="footer-logo">Wake<span>Hub</span></p>
+            <p class="footer-tagline">Tu punto de conexión con el wakeboard</p>
+          </div>
+          <nav class="footer-nav">
+            <a href="index.html">Inicio</a>
+            <a href="mapa.html">Mapa</a>
+            <a href="wakebros.html">Wakebros</a>
+            <a href="marketplace.html">Marketplace</a>
+            <a href="pases.html">Pases</a>
+            <a href="mi-wakehub.html">Mi WakeHub</a>
+          </nav>
+        </div>
+        <div class="footer-bottom">
+          <p class="footer-copy">© 2026 WakeHub — Proyecto académico · Lucas Machado</p>
+          <div class="footer-badge">MVP v1.0</div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/store.js"></script>
+    <script>
+      const toggle = document.querySelector('.nav-toggle');
+      const nav = document.getElementById('main-nav');
+      toggle.addEventListener('click', () => {
+        const open = nav.classList.toggle('is-open');
+        toggle.setAttribute('aria-expanded', open);
+      });
+
+      // --- Comunidad interna (sin redirigir a redes externas) ---
+      const wbModal = document.getElementById('wbModal');
+      const wbContent = document.getElementById('wbModalContent');
+
+      function closeModal() { wbModal.classList.remove('open'); }
+      wbModal.addEventListener('click', (e) => { if (e.target === wbModal) closeModal(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+      function openJoin() {
+        wbContent.innerHTML = `
+          <h3>Sumate a Wakebros</h3>
+          <p>Creá tu perfil de rider y empezá a conectar con la comunidad.</p>
+          <form onsubmit="return submitJoin(event)">
+            <div class="wb-field"><label>Nombre</label><input required placeholder="Tu nombre" /></div>
+            <div class="wb-field"><label>Parque favorito</label><input required placeholder="Dónde solés andar" /></div>
+            <div class="wb-field"><label>Nivel</label>
+              <select required>
+                <option value="">Elegí tu nivel</option>
+                <option>Principiante</option><option>Intermedio</option><option>Avanzado</option>
+              </select>
+            </div>
+            <button class="wb-submit" type="submit">Crear perfil</button>
+          </form>`;
+        wbModal.classList.add('open');
+      }
+
+      function connectRider(name) {
+        wbContent.innerHTML = `
+          <h3>Conectar con ${name}</h3>
+          <p>Mandale un mensaje dentro de Wakebros para coordinar una sesión.</p>
+          <form onsubmit="return submitConnect(event)">
+            <div class="wb-field"><label>Tu nombre</label><input required placeholder="Tu nombre" /></div>
+            <div class="wb-field"><label>Mensaje</label><textarea required placeholder="Hola ${name}, ¿andás este finde?"></textarea></div>
+            <button class="wb-submit" type="submit">Enviar mensaje</button>
+          </form>`;
+        wbModal.classList.add('open');
+      }
+
+      function showOk(title, text) {
+        wbContent.innerHTML = `
+          <div class="wb-ok">
+            <div class="wb-ok-icon">✓</div>
+            <h3>${title}</h3>
+            <p>${text}</p>
+            <button class="wb-submit" type="button" onclick="closeModal()">Listo</button>
+          </div>`;
+      }
+      function submitJoin(e) { e.preventDefault(); showOk('¡Bienvenido!', 'Tu perfil quedó creado. Ya sos parte de la comunidad Wakebros.'); return false; }
+      function submitConnect(e) { e.preventDefault(); showOk('Mensaje enviado', 'Le llegó tu mensaje. Te va a responder dentro de la plataforma.'); return false; }
+
+      // ===== Tablón de sesiones =====
+      const store = WAKEHUB.store;
+      const PARKS = WAKEHUB.parks;
+      const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+      function fmtSesDate(d) {
+        return new Date(d + 'T00:00').toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+      }
+
+      function renderSessions() {
+        const cont = document.getElementById('sessionsList');
+        const list = store.getSessions();
+        if (!list.length) {
+          cont.innerHTML = `<div class="sessions-empty">Todavía no hay sesiones publicadas.<br>Tocá <strong>+ Publicar sesión</strong> y armá la primera.</div>`;
+          return;
+        }
+        cont.innerHTML = list.map(s => {
+          const cupos = s.cupo ? `${s.joined.length}/${s.cupo}` : `${s.joined.length}`;
+          const full = s.cupo && s.joined.length >= s.cupo;
+          return `
+          <div class="ses-card">
+            <div class="ses-top">
+              <div>
+                <div class="ses-park">${esc(s.park)}</div>
+                <div class="ses-date">${esc(fmtSesDate(s.date))}</div>
+              </div>
+              <span class="ses-level">${esc(s.level)}</span>
+            </div>
+            ${s.note ? `<div class="ses-note">${esc(s.note)}</div>` : ''}
+            <div class="ses-foot">
+              <span class="ses-riders">👥 <b>${cupos}</b> · organiza ${esc(s.host)}</span>
+              ${full
+                ? `<button class="ses-join in" type="button" disabled>Completo</button>`
+                : `<button class="ses-join" type="button" onclick="joinSessionPrompt(${s.id})">Sumarme</button>`}
+            </div>
+            <button class="ses-del" type="button" onclick="delSession(${s.id})">Eliminar</button>
+          </div>`;
+        }).join('');
+      }
+
+      function openSession() {
+        const today = new Date().toISOString().split('T')[0];
+        wbContent.innerHTML = `
+          <h3>Publicar sesión</h3>
+          <p>Decí a qué parque vas y sumá riders.</p>
+          <form onsubmit="return submitSession(event)">
+            <div class="wb-field"><label>Parque</label>
+              <select id="s-park" required>
+                <option value="">Elegí un parque...</option>
+                ${PARKS.map(p => `<option>${esc(p.name)} — ${esc(p.city)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="wb-field"><label>Fecha</label><input id="s-date" type="date" required min="${today}" value="${today}" /></div>
+            <div class="wb-field"><label>Nivel buscado</label>
+              <select id="s-level" required>
+                <option>Todos los niveles</option><option>Principiante</option><option>Intermedio</option><option>Avanzado</option>
+              </select>
+            </div>
+            <div class="wb-field"><label>Cupos (opcional)</label><input id="s-cupo" type="number" min="2" max="20" placeholder="Ej: 6" /></div>
+            <div class="wb-field"><label>Tu nombre</label><input id="s-host" required maxlength="30" placeholder="Quién organiza" /></div>
+            <div class="wb-field"><label>Nota (opcional)</label><textarea id="s-note" maxlength="160" placeholder="Horario, punto de encuentro, etc."></textarea></div>
+            <button class="wb-submit" type="submit">Publicar</button>
+          </form>`;
+        wbModal.classList.add('open');
+      }
+
+      function submitSession(e) {
+        e.preventDefault();
+        const host = document.getElementById('s-host').value.trim();
+        store.addSession({
+          park: document.getElementById('s-park').value,
+          date: document.getElementById('s-date').value,
+          level: document.getElementById('s-level').value,
+          cupo: Number(document.getElementById('s-cupo').value) || 0,
+          host: host,
+          note: document.getElementById('s-note').value.trim(),
+          joined: [host]
+        });
+        renderSessions();
+        showOk('¡Sesión publicada!', 'Ya aparece en el tablón. Otros riders pueden sumarse.');
+        return false;
+      }
+
+      function joinSessionPrompt(id) {
+        wbContent.innerHTML = `
+          <h3>Sumarme a la sesión</h3>
+          <p>Dejá tu nombre y quedás anotado.</p>
+          <form onsubmit="return submitJoinSession(event, ${id})">
+            <div class="wb-field"><label>Tu nombre</label><input id="j-name" required maxlength="30" placeholder="Tu nombre" /></div>
+            <button class="wb-submit" type="submit">Anotarme</button>
+          </form>`;
+        wbModal.classList.add('open');
+      }
+      function submitJoinSession(e, id) {
+        e.preventDefault();
+        store.joinSession(id, document.getElementById('j-name').value.trim());
+        renderSessions();
+        showOk('¡Anotado!', 'Nos vemos en el agua. Ya figurás en la sesión.');
+        return false;
+      }
+
+      function delSession(id) {
+        if (!confirm('¿Eliminar esta sesión?')) return;
+        store.removeSession(id);
+        renderSessions();
+      }
+
+      renderSessions();
+    </script>
+
+  </body>
+</html>

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WakeHub — Pases y reservas</title>
+    <meta name="description" content="Reservá turnos en los wakeparks de Argentina: pase por día, packs de turnos, abono mensual y clases con instructor. Elegí tu parque y asegurá tu lugar." />
+    <link rel="icon" href="images/logo.jpg" type="image/jpeg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="WakeHub — Pases y reservas" />
+    <meta property="og:description" content="Reservá turnos en wakeparks: día, packs, abono mensual y clases." />
+    <meta property="og:image" content="images/logo.jpg" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="stylesheet" href="css/estilos.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      /* Estilos específicos de Pases. Lo compartido vive en css/estilos.css */
+
+      .wrap { max-width: 1020px; margin: 0 auto; }
+
+      /* PLANES */
+      .plans { padding: 28px 16px; }
+      .plans-grid { display: grid; gap: 12px; }
+      .plan { background: #111; border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; }
+      .plan.featured { border-color: var(--fluo); box-shadow: 0 0 0 1px rgba(204,255,0,.25); position: relative; }
+      .plan-flag { position: absolute; top: -10px; left: 22px; background: var(--fluo); color: var(--negro); font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; padding: 4px 10px; border-radius: 100px; }
+      .plan-name { font-family: var(--font-display); font-size: 20px; font-weight: 900; text-transform: uppercase; letter-spacing: .03em; margin-bottom: 4px; }
+      .plan-desc { font-size: 11px; color: rgba(255,255,255,.5); line-height: 1.5; margin-bottom: 14px; min-height: 32px; }
+      .plan-price { font-family: var(--font-display); font-size: 40px; font-weight: 900; color: var(--fluo); line-height: 1; }
+      .plan-price span { font-size: 12px; color: rgba(255,255,255,.45); font-family: var(--font-body); font-weight: 500; }
+      .plan-feats { list-style: none; margin: 16px 0; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+      .plan-feats li { font-size: 12px; color: rgba(255,255,255,.7); display: flex; gap: 8px; align-items: flex-start; }
+      .plan-feats li::before { content: '✓'; color: var(--fluo); font-weight: 700; flex-shrink: 0; }
+
+      /* PASOS */
+      .how { padding: 36px 16px; background: var(--negro-suave); border-top: 3px solid var(--fluo); }
+      .how h2 { font-family: var(--font-display); font-size: 28px; font-weight: 900; text-transform: uppercase; margin-bottom: 20px; line-height: 1; }
+      .how-grid { display: grid; gap: 10px; }
+      .how-step { display: flex; gap: 14px; align-items: flex-start; }
+      .how-num { width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; background: var(--fluo); color: var(--negro); font-family: var(--font-display); font-weight: 900; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+      .how-title { font-family: var(--font-display); font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+      .how-desc { font-size: 12px; color: rgba(255,255,255,.55); line-height: 1.5; }
+
+      /* FAQ */
+      .faq { padding: 36px 16px 56px; border-top: 1px solid rgba(255,255,255,.06); }
+      .faq h2 { font-family: var(--font-display); font-size: 26px; font-weight: 900; text-transform: uppercase; margin-bottom: 16px; line-height: 1; }
+      .faq details { border: 1px solid rgba(255,255,255,.08); border-radius: 8px; padding: 14px 16px; margin-bottom: 8px; background: rgba(255,255,255,.02); }
+      .faq summary { font-family: var(--font-display); font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; cursor: pointer; list-style: none; }
+      .faq summary::-webkit-details-marker { display: none; }
+      .faq summary::after { content: '+'; float: right; color: var(--fluo); font-size: 18px; line-height: 1; }
+      .faq details[open] summary::after { content: '–'; }
+      .faq details p { font-size: 12px; color: rgba(255,255,255,.6); line-height: 1.6; margin-top: 10px; }
+
+      /* Botón reservar dentro del plan */
+      .plan-btn { margin-top: 4px; cursor: pointer; }
+
+      /* MIS RESERVAS */
+      .my-res { padding: 8px 16px 48px; }
+      .my-res-h2 { font-family: var(--font-display); font-size: 26px; font-weight: 900; text-transform: uppercase; margin-bottom: 16px; line-height: 1; }
+      .res-list { display: flex; flex-direction: column; gap: 10px; }
+      .res-card { background: #111; border: 1px solid rgba(204,255,0,.18); border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .res-info { font-size: 12px; color: rgba(255,255,255,.6); line-height: 1.5; }
+      .res-info strong { color: #fff; font-family: var(--font-display); font-size: 15px; text-transform: uppercase; letter-spacing: .03em; display: block; }
+      .res-info .res-price { color: var(--fluo); font-weight: 700; }
+      .res-del { background: none; border: 1px solid rgba(255,255,255,.18); color: rgba(255,255,255,.6); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 7px 12px; border-radius: 100px; cursor: pointer; flex-shrink: 0; }
+      .res-del:hover { border-color: #ff6b6b; color: #ff6b6b; }
+
+      /* MODAL de reserva */
+      .ps-modal { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: none; align-items: flex-start; justify-content: center; padding: 16px; z-index: 1000; overflow-y: auto; }
+      .ps-modal.open { display: flex; }
+      .ps-box { background: #141414; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; max-width: 440px; width: 100%; margin: auto; position: relative; overflow: hidden; }
+      .ps-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,.08); }
+      .ps-head h3 { font-family: var(--font-display); font-size: 18px; font-weight: 900; text-transform: uppercase; letter-spacing: .03em; }
+      .ps-close { background: none; border: none; color: rgba(255,255,255,.5); font-size: 24px; cursor: pointer; line-height: 1; }
+      .ps-body { padding: 18px 20px 22px; }
+      .ps-field { margin-bottom: 13px; }
+      .ps-field label { display: block; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: rgba(255,255,255,.5); margin-bottom: 5px; }
+      .ps-field input, .ps-field select { width: 100%; box-sizing: border-box; background: #1a1a1a; border: 1px solid rgba(255,255,255,.14); border-radius: 6px; color: #fff; font-family: var(--font-body); font-size: 13px; padding: 10px 12px; }
+      .ps-summary { background: rgba(204,255,0,.07); border: 1px solid rgba(204,255,0,.2); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; font-size: 12px; color: rgba(255,255,255,.7); line-height: 1.6; }
+      .ps-summary b { color: var(--fluo); }
+      .ps-submit { width: 100%; background: var(--fluo); color: var(--negro); font-family: var(--font-display); font-size: 14px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; border: none; border-radius: 6px; padding: 13px; cursor: pointer; margin-top: 4px; }
+      .ps-ok { text-align: center; padding: 14px 0; }
+      .ps-ok-icon { font-size: 42px; color: var(--fluo); line-height: 1; margin-bottom: 10px; }
+      .ps-ok h3 { font-family: var(--font-display); font-size: 22px; font-weight: 900; text-transform: uppercase; margin-bottom: 6px; }
+      .ps-ok p { font-size: 12px; color: rgba(255,255,255,.6); line-height: 1.6; margin-bottom: 16px; }
+
+      @media (min-width: 768px) {
+        .plans { padding: 48px 40px; }
+        .my-res { max-width: 1020px; margin: 0 auto; padding: 8px 40px 64px; }
+        .plans-grid { grid-template-columns: repeat(4, 1fr); max-width: 1020px; margin: 0 auto; align-items: stretch; }
+        .how { padding: 72px 40px; }
+        .how h2 { font-size: 38px; margin-bottom: 32px; }
+        .how-grid { grid-template-columns: repeat(4, 1fr); }
+        .faq { padding: 72px 40px; }
+        .faq .wrap { max-width: 760px; }
+        .faq h2 { font-size: 34px; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <header class="site-header">
+      <a href="index.html" class="logo">
+        <img src="images/logo.jpg" alt="WakeHub" />
+        <span class="logo-text">Wake<span class="logo-accent">Hub</span></span>
+      </a>
+      <button class="nav-toggle" aria-label="Abrir menú" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="main-nav" id="main-nav">
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="mapa.html">Mapa</a></li>
+          <li><a href="wakebros.html">Wakebros</a></li>
+          <li><a href="marketplace.html">Marketplace</a></li>
+          <li><a href="pases.html" class="active">Pases</a></li>
+          <li><a href="mi-wakehub.html">Mi WakeHub</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+
+      <section class="page-hero">
+        <div class="wrap">
+          <div class="page-hero-label">Reservá tu turno</div>
+          <h1>Pases</h1>
+          <p>Asegurá tu lugar en el agua. Elegí el tipo de pase que mejor te queda y reservá en el parque que prefieras. Precios de referencia promedio de wakeparks de Argentina 2026; cada parque confirma su tarifa y disponibilidad.</p>
+        </div>
+      </section>
+
+      <section class="plans">
+        <div class="plans-grid" id="plansGrid"></div>
+      </section>
+
+      <!-- Mis reservas (aparece solo si hay reservas guardadas) -->
+      <section class="my-res" id="myRes" style="display:none">
+        <div class="wrap">
+          <p class="section-label">Tu actividad</p>
+          <h2 class="my-res-h2">Mis reservas</h2>
+          <div class="res-list" id="resList"></div>
+        </div>
+      </section>
+
+      <section class="how">
+        <div class="wrap">
+          <p class="section-label">Reservar es fácil</p>
+          <h2>Cómo reservar</h2>
+          <div class="how-grid">
+            <div class="how-step">
+              <div class="how-num">1</div>
+              <div>
+                <div class="how-title">Elegí el parque</div>
+                <div class="how-desc">Mirá el mapa y elegí dónde querés andar.</div>
+              </div>
+            </div>
+            <div class="how-step">
+              <div class="how-num">2</div>
+              <div>
+                <div class="how-title">Elegí tu pase</div>
+                <div class="how-desc">Día, pack, mensual o clase con instructor.</div>
+              </div>
+            </div>
+            <div class="how-step">
+              <div class="how-num">3</div>
+              <div>
+                <div class="how-title">Reservá el turno</div>
+                <div class="how-desc">Confirmá día y horario disponible.</div>
+              </div>
+            </div>
+            <div class="how-step">
+              <div class="how-num">4</div>
+              <div>
+                <div class="how-title">A andar</div>
+                <div class="how-desc">Llegá, retirá tu equipo y al agua.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="faq">
+        <div class="wrap">
+          <p class="section-label">Dudas frecuentes</p>
+          <h2>Preguntas</h2>
+          <details>
+            <summary>¿Los precios son fijos en todos los parques?</summary>
+            <p>No. Son valores de referencia para que te orientes. Cada parque define sus tarifas y disponibilidad; al reservar vas a ver el precio final confirmado.</p>
+          </details>
+          <details>
+            <summary>¿Necesito llevar mi propio equipo?</summary>
+            <p>Depende del pase. El pase por día no incluye equipo, pero la mayoría de los parques ofrecen alquiler. Las clases con instructor incluyen el equipo.</p>
+          </details>
+          <details>
+            <summary>¿Puedo cancelar o reprogramar?</summary>
+            <p>Sí, según la política de cada parque. En general podés reprogramar avisando con anticipación. Consultá las condiciones al reservar.</p>
+          </details>
+          <details>
+            <summary>¿Sirve para principiantes?</summary>
+            <p>Totalmente. Te recomendamos arrancar con la clase + instructor para aprender lo básico con seguridad.</p>
+          </details>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Modal de reserva (interno) -->
+    <div class="ps-modal" id="psModal" role="dialog" aria-modal="true">
+      <div class="ps-box">
+        <div class="ps-head">
+          <h3 id="psTitle">Reservar turno</h3>
+          <button class="ps-close" type="button" onclick="psClose()" aria-label="Cerrar">×</button>
+        </div>
+        <div class="ps-body" id="psBody"></div>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-top">
+          <div>
+            <p class="footer-logo">Wake<span>Hub</span></p>
+            <p class="footer-tagline">Tu punto de conexión con el wakeboard</p>
+          </div>
+          <nav class="footer-nav">
+            <a href="index.html">Inicio</a>
+            <a href="mapa.html">Mapa</a>
+            <a href="wakebros.html">Wakebros</a>
+            <a href="marketplace.html">Marketplace</a>
+            <a href="pases.html">Pases</a>
+            <a href="mi-wakehub.html">Mi WakeHub</a>
+          </nav>
+        </div>
+        <div class="footer-bottom">
+          <p class="footer-copy">© 2026 WakeHub — Proyecto académico · Lucas Machado</p>
+          <div class="footer-badge">MVP v1.0</div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/store.js"></script>
+    <script>
+      const PASES = WAKEHUB.pases;
+      const PARKS = WAKEHUB.parks;
+      const money = WAKEHUB.fmtMoney;
+      const store = WAKEHUB.store;
+      const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+      // --- Render de planes desde data.js ---
+      function renderPlans() {
+        document.getElementById('plansGrid').innerHTML = PASES.map(p => `
+          <div class="plan${p.featured ? ' featured' : ''}">
+            ${p.featured ? '<span class="plan-flag">Más elegido</span>' : ''}
+            <div class="plan-name">${esc(p.name)}</div>
+            <div class="plan-desc">${esc(p.desc)}</div>
+            <div class="plan-price">${money(p.price)}${p.unit ? `<span>${esc(p.unit)}</span>` : ''}</div>
+            <ul class="plan-feats">${p.feats.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+            <button type="button" class="${p.featured ? 'btn-primary' : 'btn-secondary'} plan-btn" onclick="openReserva('${p.key}')">Reservar</button>
+          </div>`).join('');
+      }
+
+      // --- Modal de reserva ---
+      const psModal = document.getElementById('psModal');
+      const psBody = document.getElementById('psBody');
+      const psTitle = document.getElementById('psTitle');
+      function psClose() { psModal.classList.remove('open'); }
+      psModal.addEventListener('click', e => { if (e.target === psModal) psClose(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') psClose(); });
+
+      function openReserva(paseKey) {
+        const pase = PASES.find(p => p.key === paseKey) || PASES[0];
+        const today = new Date().toISOString().split('T')[0];
+        psTitle.textContent = 'Reservar — ' + pase.name;
+        psBody.innerHTML = `
+          <div class="ps-summary">Pase elegido: <b>${esc(pase.name)}</b> · <b>${money(pase.price)}${esc(pase.unit)}</b></div>
+          <form onsubmit="return submitReserva(event, '${pase.key}')">
+            <div class="ps-field">
+              <label>Parque</label>
+              <select id="r-park" required>
+                <option value="">Elegí un parque...</option>
+                ${PARKS.map(p => `<option value="${p.id}">${esc(p.name)} — ${esc(p.city)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="ps-field">
+              <label>Fecha</label>
+              <input id="r-date" type="date" required min="${today}" value="${today}" />
+            </div>
+            <div class="ps-field">
+              <label>Tu nombre</label>
+              <input id="r-name" required maxlength="40" placeholder="Tu nombre" />
+            </div>
+            <button class="ps-submit" type="submit">Confirmar reserva</button>
+          </form>`;
+        psModal.classList.add('open');
+      }
+
+      function submitReserva(e, paseKey) {
+        e.preventDefault();
+        const pase = PASES.find(p => p.key === paseKey);
+        const park = WAKEHUB.parkById(document.getElementById('r-park').value);
+        const date = document.getElementById('r-date').value;
+        const name = document.getElementById('r-name').value.trim();
+        if (!park) return false;
+        store.addReserva({ parkId: park.id, parkName: park.name, pase: pase.key, paseName: pase.name, price: pase.price, date, name });
+        renderReservas();
+        const fecha = new Date(date + 'T00:00').toLocaleDateString('es-AR', { day: 'numeric', month: 'long' });
+        psTitle.textContent = 'Reserva confirmada';
+        psBody.innerHTML = `
+          <div class="ps-ok">
+            <div class="ps-ok-icon">✓</div>
+            <h3>¡Reservado!</h3>
+            <p>${esc(pase.name)} en <b>${esc(park.name)}</b> para el ${esc(fecha)}.<br>Te esperamos en el agua, ${esc(name)}.</p>
+            <button class="ps-submit" type="button" onclick="psClose()">Listo</button>
+          </div>`;
+        return false;
+      }
+
+      // --- Mis reservas ---
+      function renderReservas() {
+        const list = store.getReservas();
+        const sec = document.getElementById('myRes');
+        const cont = document.getElementById('resList');
+        if (!list.length) { sec.style.display = 'none'; return; }
+        sec.style.display = '';
+        cont.innerHTML = list.map(r => {
+          const fecha = new Date(r.date + 'T00:00').toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'long' });
+          return `
+            <div class="res-card">
+              <div class="res-info">
+                <strong>${esc(r.paseName)}</strong>
+                ${esc(r.parkName)} · ${esc(fecha)}<br>
+                <span class="res-price">${money(r.price)}</span> · a nombre de ${esc(r.name)}
+              </div>
+              <button class="res-del" type="button" onclick="cancelReserva(${r.id})">Cancelar</button>
+            </div>`;
+        }).join('');
+      }
+      function cancelReserva(id) {
+        if (!confirm('¿Cancelar esta reserva?')) return;
+        store.removeReserva(id);
+        renderReservas();
+      }
+
+      renderPlans();
+      renderReservas();
+
+      const toggle = document.querySelector('.nav-toggle');
+      const nav = document.getElementById('main-nav');
+      toggle.addEventListener('click', () => {
+        const open = nav.classList.toggle('is-open');
+        toggle.setAttribute('aria-expanded', open);
+      });
+    </script>
+
+  </body>
+</html>
