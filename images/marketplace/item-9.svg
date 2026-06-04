@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Funda">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="75%">
+      <stop offset="0%" stop-color="#1c1c1c"/>
+      <stop offset="100%" stop-color="#0b0b0b"/>
+    </radialGradient>
+    <linearGradient id="ac" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#CCFF00"/>
+      <stop offset="100%" stop-color="#CCFF00" stop-opacity="0.65"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <text x="200" y="225" font-family="Arial Narrow, Arial, sans-serif" font-size="120" font-weight="900"
+        fill="#ffffff" fill-opacity="0.035" text-anchor="middle" letter-spacing="2">FUNDA</text>
+  <g>
+      <rect x="135" y="78" width="130" height="150" rx="22" fill="#1d1d1d" stroke="#CCFF00" stroke-width="3"/>
+      <path d="M150 92 q50 -14 100 0" fill="none" stroke="#CCFF00" stroke-width="4"/>
+      <rect x="175" y="60" width="50" height="14" rx="7" fill="none" stroke="#CCFF00" stroke-width="4"/>
+      <path d="M150 150 l100 0" stroke="#CCFF00" stroke-width="3" stroke-dasharray="6 6"/>
+      <rect x="190" y="142" width="20" height="16" rx="3" fill="#CCFF00"/>
+    </g>
+  <rect x="0" y="0" width="400" height="4" fill="#CCFF00"/>
+</svg>

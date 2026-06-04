@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WakeHub — Marketplace de equipamiento</title>
+    <meta name="description" content="Comprá y vendé equipamiento de wakeboard entre riders: tablas, botas, chalecos, cuerdas y más. Usado y nuevo, en toda Argentina." />
+    <link rel="icon" href="images/logo.jpg" type="image/jpeg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="WakeHub — Marketplace de equipamiento" />
+    <meta property="og:description" content="Comprá y vendé equipamiento de wakeboard entre riders." />
+    <meta property="og:image" content="images/logo.jpg" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="stylesheet" href="css/estilos.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      /* Estilos específicos del Marketplace. Lo compartido vive en css/estilos.css */
+
+      .wrap { max-width: 1020px; margin: 0 auto; }
+
+      /* FILTERS */
+      .mk-filters { display: flex; gap: 6px; padding: 12px 16px; overflow-x: auto; border-bottom: 1px solid rgba(255,255,255,.06); -webkit-overflow-scrolling: touch; }
+      .mk-filters::-webkit-scrollbar { display: none; }
+      .mk-btn { flex-shrink: 0; background: transparent; border: 1px solid rgba(255,255,255,.12); color: rgba(255,255,255,.55); font-family: 'DM Sans', sans-serif; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding: 7px 14px; border-radius: 100px; cursor: pointer; transition: all .2s; }
+      .mk-btn.on { background: rgba(204,255,0,.12); border-color: rgba(204,255,0,.35); color: var(--fluo); }
+
+      .mk-count { padding: 10px 16px; font-size: 10px; color: rgba(255,255,255,.45); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+
+      /* TOOLBAR: buscar + ordenar + favoritos */
+      .mk-toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 16px 4px; }
+      .mk-search { flex: 1 1 160px; min-width: 140px; background: #111; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: 10px 13px; color: #fff; font-family: var(--font-body); font-size: 13px; outline: none; transition: border-color .2s; }
+      .mk-search::placeholder { color: rgba(255,255,255,.45); }
+      .mk-search:focus { border-color: var(--fluo); }
+      .mk-sort { background: #111; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: 10px 12px; color: #fff; font-family: var(--font-body); font-size: 12px; cursor: pointer; }
+      .mk-fav-toggle { background: transparent; border: 1px solid rgba(255,255,255,.14); color: rgba(255,255,255,.6); font-family: var(--font-body); font-size: 12px; font-weight: 700; padding: 10px 14px; border-radius: 8px; cursor: pointer; transition: all .2s; }
+      .mk-fav-toggle.on { background: rgba(255,93,143,.14); border-color: #ff5d8f; color: #ff5d8f; }
+
+      /* Favorito sobre la foto */
+      .item-fav { position: absolute; bottom: 8px; right: 8px; width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.2); color: rgba(255,255,255,.7); font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .2s; z-index: 2; }
+      .item-fav:hover { border-color: #ff5d8f; color: #ff5d8f; }
+      .item-fav.on { background: #ff5d8f; border-color: #ff5d8f; color: #fff; }
+
+      /* Estado vendido */
+      .item.is-sold .item-photo { filter: grayscale(1) brightness(.5); }
+      .item-sold-badge { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%) rotate(-8deg); background: #ff5d8f; color: #fff; font-family: var(--font-display); font-size: 15px; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; padding: 5px 16px; border-radius: 4px; z-index: 2; }
+      .item-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+      /* Gestionar mi publicación */
+      .item-manage { display: flex; gap: 6px; margin-top: 8px; }
+      .item-manage button { flex: 1; background: transparent; border: 1px solid rgba(255,255,255,.14); color: rgba(255,255,255,.55); font-family: var(--font-body); font-size: 10px; font-weight: 700; padding: 7px 4px; border-radius: 4px; cursor: pointer; transition: all .2s; }
+      .item-manage button:hover { border-color: var(--fluo); color: var(--fluo); }
+      .item-manage .item-del:hover { border-color: #ff6b6b; color: #ff6b6b; }
+
+      /* GRID */
+      .mk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 4px 16px 60px; }
+      .mk-empty { grid-column: 1 / -1; text-align: center; padding: 48px 20px; border: 1px dashed rgba(255,255,255,.14); border-radius: 12px; color: rgba(255,255,255,.5); font-size: 13px; line-height: 1.7; }
+      .item { background: #111; border: 1px solid rgba(255,255,255,.06); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+      .item-img { aspect-ratio: 4/3; background: linear-gradient(135deg, #1a1a1a, #0d0d0d); position: relative; overflow: hidden; }
+      .item-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .item-cat { position: absolute; top: 8px; left: 8px; font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--negro); background: var(--fluo); padding: 3px 7px; border-radius: 100px; }
+      .item-cond { position: absolute; top: 8px; right: 8px; font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 3px 7px; border-radius: 100px; }
+      .item-cond.nuevo { background: rgba(204,255,0,.15); color: var(--fluo); border: 1px solid rgba(204,255,0,.3); }
+      .item-cond.usado { background: rgba(255,255,255,.08); color: rgba(255,255,255,.6); border: 1px solid rgba(255,255,255,.12); }
+      .item-body { padding: 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+      .item-name { font-family: var(--font-display); font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; line-height: 1.1; }
+      .item-seller { font-size: 10px; color: rgba(255,255,255,.45); }
+      .item-price { font-family: var(--font-display); font-size: 20px; font-weight: 900; color: var(--fluo); margin-top: 2px; }
+      .item-btn { margin-top: 8px; text-align: center; background: transparent; border: 1px solid rgba(255,255,255,.18); color: #fff; font-family: var(--font-display); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding: 9px; border-radius: 4px; cursor: pointer; transition: border-color .2s, color .2s; }
+      .item-btn:hover { border-color: var(--fluo); color: var(--fluo); }
+
+      /* SELL CTA */
+      .sell { margin: 8px 16px 56px; background: var(--fluo); border-radius: 12px; padding: 24px; text-align: center; }
+      .sell h2 { font-family: var(--font-display); font-size: 24px; font-weight: 900; text-transform: uppercase; color: var(--negro); line-height: 1; margin-bottom: 8px; }
+      .sell p { font-size: 12px; color: rgba(0,0,0,.65); line-height: 1.5; margin-bottom: 16px; }
+      .sell button { display: inline-block; background: var(--negro); color: var(--fluo); font-family: var(--font-display); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding: 12px 24px; border-radius: 4px; border: none; cursor: pointer; }
+
+      /* Botón flotante "Publicar" */
+      .mk-fab { position: fixed; bottom: 18px; right: 18px; z-index: 900; background: var(--fluo); color: var(--negro); border: none; border-radius: 100px; font-family: var(--font-display); font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; padding: 13px 20px; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.4); display: inline-flex; align-items: center; gap: 7px; }
+      .mk-fab span { font-size: 18px; line-height: 1; }
+
+      .item-sold { font-size: 9px; color: rgba(255,255,255,.4); margin-top: 2px; }
+
+      /* MODAL estilo Facebook Marketplace */
+      .mk-modal { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: none; align-items: flex-start; justify-content: center; padding: 16px; z-index: 1000; overflow-y: auto; }
+      .mk-modal.open { display: flex; }
+      .mk-modal-box { background: #141414; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; max-width: 480px; width: 100%; margin: auto; position: relative; overflow: hidden; }
+      .mk-modal-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,.08); }
+      .mk-modal-head h3 { font-family: var(--font-display); font-size: 18px; font-weight: 900; text-transform: uppercase; letter-spacing: .03em; }
+      .mk-modal-close { background: none; border: none; color: rgba(255,255,255,.5); font-size: 24px; cursor: pointer; line-height: 1; }
+      .mk-modal-body { padding: 18px 20px 22px; }
+
+      /* Subida de foto */
+      .mk-photo { border: 2px dashed rgba(255,255,255,.18); border-radius: 10px; aspect-ratio: 4/3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; color: rgba(255,255,255,.5); text-align: center; overflow: hidden; position: relative; margin-bottom: 16px; background: #0d0d0d; }
+      .mk-photo:hover { border-color: rgba(204,255,0,.5); }
+      .mk-photo .mk-photo-ico { font-size: 30px; }
+      .mk-photo .mk-photo-txt { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 0 12px; }
+      .mk-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .mk-photo-change { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,.7); color: #fff; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 5px 9px; border-radius: 100px; }
+
+      .mk-field { margin-bottom: 13px; }
+      .mk-field label { display: block; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: rgba(255,255,255,.5); margin-bottom: 5px; }
+      .mk-field input, .mk-field select, .mk-field textarea { width: 100%; box-sizing: border-box; background: #1a1a1a; border: 1px solid rgba(255,255,255,.14); border-radius: 6px; color: #fff; font-family: var(--font-body); font-size: 13px; padding: 10px 12px; }
+      .mk-field textarea { resize: vertical; min-height: 64px; }
+      .mk-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .mk-submit { width: 100%; background: var(--fluo); color: var(--negro); font-family: var(--font-display); font-size: 14px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; border: none; border-radius: 6px; padding: 13px; cursor: pointer; margin-top: 4px; }
+      .mk-ok { text-align: center; padding: 14px 0; }
+      .mk-ok-icon { font-size: 42px; color: var(--fluo); line-height: 1; margin-bottom: 10px; }
+      .mk-ok h3 { font-family: var(--font-display); font-size: 22px; font-weight: 900; text-transform: uppercase; margin-bottom: 6px; }
+      .mk-ok p { font-size: 12px; color: rgba(255,255,255,.6); line-height: 1.6; margin-bottom: 16px; }
+
+      @media (min-width: 768px) {
+        .mk-filters { padding: 16px 40px; }
+        .mk-toolbar { padding: 4px 40px; }
+        .mk-count { padding: 12px 40px 4px; }
+        .mk-grid { grid-template-columns: repeat(4, 1fr); padding: 4px 40px 72px; max-width: 1020px; margin: 0 auto; gap: 14px; }
+        .sell { max-width: 1020px; margin: 8px auto 72px; padding: 36px; }
+        .sell h2 { font-size: 32px; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <header class="site-header">
+      <a href="index.html" class="logo">
+        <img src="images/logo.jpg" alt="WakeHub" />
+        <span class="logo-text">Wake<span class="logo-accent">Hub</span></span>
+      </a>
+      <button class="nav-toggle" aria-label="Abrir menú" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="main-nav" id="main-nav">
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="mapa.html">Mapa</a></li>
+          <li><a href="wakebros.html">Wakebros</a></li>
+          <li><a href="marketplace.html" class="active">Marketplace</a></li>
+          <li><a href="pases.html">Pases</a></li>
+          <li><a href="mi-wakehub.html">Mi WakeHub</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+
+      <section class="page-hero">
+        <div class="wrap">
+          <div class="page-hero-label">Comprá y vendé</div>
+          <h1>Marketplace</h1>
+          <p>Equipamiento de wakeboard entre riders. Tablas, botas, chalecos y más, nuevo y usado, en toda Argentina.</p>
+        </div>
+      </section>
+
+      <div class="mk-filters" id="mkFilters">
+        <button class="mk-btn on" onclick="mkFilter('todos',this)">Todos</button>
+        <button class="mk-btn" onclick="mkFilter('tabla',this)">Tablas</button>
+        <button class="mk-btn" onclick="mkFilter('botas',this)">Botas</button>
+        <button class="mk-btn" onclick="mkFilter('chaleco',this)">Chalecos</button>
+        <button class="mk-btn" onclick="mkFilter('cuerda',this)">Cuerdas</button>
+        <button class="mk-btn" onclick="mkFilter('accesorio',this)">Accesorios</button>
+      </div>
+      <div class="mk-toolbar">
+        <input class="mk-search" type="text" id="mkSearch" placeholder="🔍  Buscar por nombre o vendedor..." aria-label="Buscar artículos" oninput="mkSearch(this.value)" />
+        <select class="mk-sort" id="mkSort" aria-label="Ordenar" onchange="mkSort(this.value)">
+          <option value="recientes">Más recientes</option>
+          <option value="menor">Precio: menor a mayor</option>
+          <option value="mayor">Precio: mayor a menor</option>
+        </select>
+        <button class="mk-fav-toggle" type="button" id="mkFavToggle" onclick="mkToggleFavFilter()" aria-pressed="false">♥ Favoritos</button>
+      </div>
+      <div class="mk-count" id="mkCount"></div>
+
+      <div class="mk-grid wrap" id="mkGrid"></div>
+
+      <section class="sell">
+        <h2>¿Tenés algo para vender?</h2>
+        <p>Publicá tu equipo gratis y llegá a riders de todo el país. Se sube y se gestiona todo desde acá.</p>
+        <button type="button" onclick="openPublish()">Publicar un artículo</button>
+      </section>
+
+    </main>
+
+    <button class="mk-fab" type="button" onclick="openPublish()"><span>+</span> Publicar</button>
+
+    <!-- Modal: publicar / contactar (todo interno) -->
+    <div class="mk-modal" id="mkModal" role="dialog" aria-modal="true">
+      <div class="mk-modal-box">
+        <div class="mk-modal-head">
+          <h3 id="mkModalTitle">Publicar artículo</h3>
+          <button class="mk-modal-close" type="button" onclick="mkCloseModal()" aria-label="Cerrar">×</button>
+        </div>
+        <div class="mk-modal-body" id="mkModalBody"></div>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-top">
+          <div>
+            <p class="footer-logo">Wake<span>Hub</span></p>
+            <p class="footer-tagline">Tu punto de conexión con el wakeboard</p>
+          </div>
+          <nav class="footer-nav">
+            <a href="index.html">Inicio</a>
+            <a href="mapa.html">Mapa</a>
+            <a href="wakebros.html">Wakebros</a>
+            <a href="marketplace.html">Marketplace</a>
+            <a href="pases.html">Pases</a>
+            <a href="mi-wakehub.html">Mi WakeHub</a>
+          </nav>
+        </div>
+        <div class="footer-bottom">
+          <p class="footer-copy">© 2026 WakeHub — Proyecto académico · Lucas Machado</p>
+          <div class="footer-badge">MVP v1.0</div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/store.js"></script>
+    <script>
+      // === Datos: se guardan en el navegador (localStorage). Arranca vacío. ===
+      const STORE_KEY = 'wakehub_marketplace_items';
+      const CATS = { tabla:'Tabla', botas:'Botas', chaleco:'Chaleco', cuerda:'Cuerda', accesorio:'Accesorio' };
+      const store = WAKEHUB.store;
+
+      let items = loadItems();
+      let activeCat = 'todos';
+      let searchTerm = '';
+      let sortMode = 'recientes';
+      let favOnly = false;
+      let pendingPhoto = null; // dataURL de la foto que se está por publicar
+
+      const grid = document.getElementById('mkGrid');
+      const countEl = document.getElementById('mkCount');
+
+      function loadItems() {
+        try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; }
+        catch (e) { return []; }
+      }
+      function saveItems() { localStorage.setItem(STORE_KEY, JSON.stringify(items)); }
+
+      function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+      function money(n) { return '$' + Number(n).toLocaleString('es-AR'); }
+
+      function getFiltered() {
+        let list = items.filter(i => {
+          const okCat = activeCat === 'todos' || i.cat === activeCat;
+          const term = searchTerm.toLowerCase();
+          const okSearch = !term || i.name.toLowerCase().includes(term) || (i.seller || '').toLowerCase().includes(term);
+          const okFav = !favOnly || store.isFavItem(i.id);
+          return okCat && okSearch && okFav;
+        });
+        if (sortMode === 'menor') list = list.slice().sort((a, b) => a.price - b.price);
+        else if (sortMode === 'mayor') list = list.slice().sort((a, b) => b.price - a.price);
+        return list;
+      }
+
+      function render() {
+        const filtered = getFiltered();
+        countEl.textContent = `${filtered.length} artículo${filtered.length !== 1 ? 's' : ''}${favOnly ? ' en favoritos' : ' disponible' + (filtered.length !== 1 ? 's' : '')}`;
+        if (filtered.length === 0) {
+          const msg = favOnly
+            ? 'Todavía no guardaste favoritos. Tocá el ♥ en un artículo.'
+            : (searchTerm ? 'No encontramos artículos con esa búsqueda.' : 'Todavía no hay artículos publicados en esta categoría.<br>¿Tenés algo para vender? Tocá <strong>Publicar</strong> y subilo desde acá.');
+          grid.innerHTML = `<div class="mk-empty">${msg}</div>`;
+          return;
+        }
+        grid.innerHTML = filtered.map(i => `
+          <article class="item${i.sold ? ' is-sold' : ''}">
+            <div class="item-img">
+              <span class="item-cat">${esc(CATS[i.cat] || i.cat)}</span>
+              <span class="item-cond ${i.cond}">${i.cond}</span>
+              <button class="item-fav${store.isFavItem(i.id) ? ' on' : ''}" type="button" onclick="toggleItemFav(${i.id})" aria-label="Guardar en favoritos">♥</button>
+              ${i.img ? `<img class="item-photo" src="${i.img}" alt="${esc(i.name)}" loading="lazy" />` : ''}
+              ${i.sold ? '<span class="item-sold-badge">Vendido</span>' : ''}
+            </div>
+            <div class="item-body">
+              <div class="item-name">${esc(i.name)}</div>
+              <div class="item-seller">📍 ${esc(i.seller)}</div>
+              <div class="item-price">${money(i.price)}</div>
+              <button class="item-btn" type="button" onclick="openContact(${i.id})" ${i.sold ? 'disabled' : ''}>${i.sold ? 'No disponible' : 'Contactar'}</button>
+              <div class="item-manage">
+                <button type="button" onclick="markSold(${i.id})">${i.sold ? '↩ Reactivar' : '✓ Vendido'}</button>
+                <button type="button" class="item-del" onclick="deleteItem(${i.id})">🗑 Eliminar</button>
+              </div>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      function mkFilter(cat, btn) {
+        document.querySelectorAll('.mk-btn').forEach(b => b.classList.remove('on'));
+        btn.classList.add('on');
+        activeCat = cat;
+        render();
+      }
+      function mkSearch(v) { searchTerm = v.trim(); render(); }
+      function mkSort(v) { sortMode = v; render(); }
+      function mkToggleFavFilter() {
+        favOnly = !favOnly;
+        const btn = document.getElementById('mkFavToggle');
+        btn.classList.toggle('on', favOnly);
+        btn.setAttribute('aria-pressed', favOnly);
+        render();
+      }
+      function toggleItemFav(id) { store.toggleFavItem(id); render(); }
+      function markSold(id) {
+        const it = items.find(x => x.id === id);
+        if (it) { it.sold = !it.sold; saveItems(); render(); }
+      }
+      function deleteItem(id) {
+        if (!confirm('¿Eliminar esta publicación? No se puede deshacer.')) return;
+        items = items.filter(x => x.id !== id);
+        saveItems();
+        render();
+      }
+
+      // === Modal ===
+      const mkModal = document.getElementById('mkModal');
+      const mkBody = document.getElementById('mkModalBody');
+      const mkTitle = document.getElementById('mkModalTitle');
+
+      function mkCloseModal() { mkModal.classList.remove('open'); pendingPhoto = null; }
+      mkModal.addEventListener('click', (e) => { if (e.target === mkModal) mkCloseModal(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') mkCloseModal(); });
+
+      // --- Publicar (estilo Facebook Marketplace) ---
+      function openPublish() {
+        pendingPhoto = null;
+        mkTitle.textContent = 'Publicar artículo';
+        mkBody.innerHTML = `
+          <form onsubmit="return submitPublish(event)">
+            <input type="file" id="mkPhotoInput" accept="image/*" style="display:none" onchange="onPhoto(event)" />
+            <div class="mk-photo" id="mkPhotoBox" onclick="document.getElementById('mkPhotoInput').click()">
+              <div class="mk-photo-ico">📷</div>
+              <div class="mk-photo-txt">Agregá una foto del producto</div>
+            </div>
+            <div class="mk-field">
+              <label>Título</label>
+              <input id="f-name" required maxlength="60" placeholder="Ej: Tabla Hyperlite 138" />
+            </div>
+            <div class="mk-row">
+              <div class="mk-field">
+                <label>Categoría</label>
+                <select id="f-cat" required>
+                  <option value="">Elegí...</option>
+                  <option value="tabla">Tabla</option>
+                  <option value="botas">Botas</option>
+                  <option value="chaleco">Chaleco</option>
+                  <option value="cuerda">Cuerda</option>
+                  <option value="accesorio">Accesorio</option>
+                </select>
+              </div>
+              <div class="mk-field">
+                <label>Estado</label>
+                <select id="f-cond" required>
+                  <option value="">Elegí...</option>
+                  <option value="nuevo">Nuevo</option>
+                  <option value="usado">Usado</option>
+                </select>
+              </div>
+            </div>
+            <div class="mk-row">
+              <div class="mk-field">
+                <label>Precio (ARS)</label>
+                <input id="f-price" type="number" min="0" step="100" required placeholder="120000" />
+              </div>
+              <div class="mk-field">
+                <label>Ubicación</label>
+                <input id="f-loc" required maxlength="40" placeholder="Ciudad, provincia" />
+              </div>
+            </div>
+            <div class="mk-field">
+              <label>Vendedor</label>
+              <input id="f-seller" required maxlength="40" placeholder="Tu nombre" />
+            </div>
+            <div class="mk-field">
+              <label>Descripción (opcional)</label>
+              <textarea id="f-desc" maxlength="300" placeholder="Detalles, medidas, antigüedad..."></textarea>
+            </div>
+            <button class="mk-submit" type="submit">Publicar artículo</button>
+          </form>`;
+        mkModal.classList.add('open');
+      }
+
+      // Carga + reescala la foto para no llenar el localStorage
+      function onPhoto(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const max = 800;
+            let { width, height } = img;
+            if (width > max || height > max) {
+              const r = Math.min(max / width, max / height);
+              width = Math.round(width * r); height = Math.round(height * r);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width; canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+            pendingPhoto = canvas.toDataURL('image/jpeg', 0.75);
+            const box = document.getElementById('mkPhotoBox');
+            box.innerHTML = `<img src="${pendingPhoto}" alt="Vista previa" /><span class="mk-photo-change">Cambiar</span>`;
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function submitPublish(e) {
+        e.preventDefault();
+        const item = {
+          id: Date.now(),
+          name: document.getElementById('f-name').value.trim(),
+          cat: document.getElementById('f-cat').value,
+          cond: document.getElementById('f-cond').value,
+          price: Number(document.getElementById('f-price').value),
+          seller: document.getElementById('f-seller').value.trim() + ' · ' + document.getElementById('f-loc').value.trim(),
+          desc: document.getElementById('f-desc').value.trim(),
+          img: pendingPhoto,
+          sold: false
+        };
+        items.unshift(item);
+        try { saveItems(); }
+        catch (err) { alert('No se pudo guardar (foto muy pesada). Probá con otra imagen.'); items.shift(); return false; }
+        pendingPhoto = null;
+        // Mostrar la categoría del nuevo artículo
+        activeCat = 'todos';
+        document.querySelectorAll('.mk-btn').forEach((b,i) => b.classList.toggle('on', i === 0));
+        render();
+        mkTitle.textContent = 'Publicado';
+        mkBody.innerHTML = `
+          <div class="mk-ok">
+            <div class="mk-ok-icon">✓</div>
+            <h3>¡Listo!</h3>
+            <p>Tu artículo ya está publicado en el marketplace de WakeHub.</p>
+            <button class="mk-submit" type="button" onclick="mkCloseModal()">Ver el marketplace</button>
+          </div>`;
+        return false;
+      }
+
+      // --- Contactar (mensajería interna, sin redirigir afuera) ---
+      function openContact(id) {
+        const it = items.find(x => x.id === id);
+        if (!it) return;
+        mkTitle.textContent = 'Contactar al vendedor';
+        mkBody.innerHTML = `
+          <div class="mk-field" style="margin-bottom:16px">
+            <div class="item-name" style="font-family:var(--font-display);font-size:16px;text-transform:uppercase">${esc(it.name)}</div>
+            <div class="item-price" style="font-family:var(--font-display);font-size:20px;font-weight:900;color:var(--fluo)">${money(it.price)}</div>
+            <div class="item-seller" style="font-size:11px;color:rgba(255,255,255,.5);margin-top:2px">📍 ${esc(it.seller)}</div>
+            ${it.desc ? `<p style="font-size:12px;color:rgba(255,255,255,.6);line-height:1.6;margin-top:8px">${esc(it.desc)}</p>` : ''}
+          </div>
+          <form onsubmit="return submitContact(event)">
+            <div class="mk-field"><label>Tu nombre</label><input required placeholder="Tu nombre" /></div>
+            <div class="mk-field"><label>Mensaje</label><textarea required placeholder="Hola, me interesa este artículo. ¿Sigue disponible?"></textarea></div>
+            <button class="mk-submit" type="submit">Enviar mensaje</button>
+          </form>`;
+        mkModal.classList.add('open');
+      }
+      function submitContact(e) {
+        e.preventDefault();
+        mkTitle.textContent = 'Mensaje enviado';
+        mkBody.innerHTML = `
+          <div class="mk-ok">
+            <div class="mk-ok-icon">✓</div>
+            <h3>Mensaje enviado</h3>
+            <p>El vendedor recibió tu consulta. Coordinan la venta dentro de WakeHub.</p>
+            <button class="mk-submit" type="button" onclick="mkCloseModal()">Listo</button>
+          </div>`;
+        return false;
+      }
+
+      render();
+
+      const toggle = document.querySelector('.nav-toggle');
+      const nav = document.getElementById('main-nav');
+      toggle.addEventListener('click', () => {
+        const open = nav.classList.toggle('is-open');
+        toggle.setAttribute('aria-expanded', open);
+      });
+    </script>
+
+  </body>
+</html>
