@@ -47,13 +47,12 @@ ul { list-style: none; }
 }
 .logo { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .logo img {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  object-fit: contain;
-  background: #fff;
+  object-fit: cover;
+  background: var(--negro);
   border: 2px solid var(--fluo);
-  padding: 2px;
 }
 .logo-text {
   font-family: var(--font-display);
@@ -273,6 +272,7 @@ input:focus-visible,
 @media (min-width: 768px) {
   .site-header { height: 60px; padding: 0 40px; }
   .nav-toggle { display: none; }
+  .logo img { width: 38px; height: 38px; }
   .main-nav {
     display: block !important;
     position: static;
@@ -302,4 +302,21 @@ input:focus-visible,
   }
   .footer-nav { margin: 0; gap: 28px; flex-wrap: nowrap; }
   .footer-bottom { padding-top: 0; border: none; }
+}
+
+/* ── ACCESIBILIDAD: respetar "reducir movimiento" ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+  html { scroll-behavior: auto; }
+  .marquee-track { animation: none; transform: none; }
+}
+
+/* ── AJUSTES MOBILE (compartidos) ── */
+@media (max-width: 767px) {
+  /* Inputs a 16px: evita el zoom automático de iOS al enfocar un campo */
+  input, select, textarea { font-size: 16px !important; }
 }

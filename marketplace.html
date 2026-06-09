@@ -36,9 +36,14 @@
       .mk-sort { background: #111; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: 10px 12px; color: #fff; font-family: var(--font-body); font-size: 12px; cursor: pointer; }
       .mk-fav-toggle { background: transparent; border: 1px solid rgba(255,255,255,.14); color: rgba(255,255,255,.6); font-family: var(--font-body); font-size: 12px; font-weight: 700; padding: 10px 14px; border-radius: 8px; cursor: pointer; transition: all .2s; }
       .mk-fav-toggle.on { background: rgba(255,93,143,.14); border-color: #ff5d8f; color: #ff5d8f; }
+      /* En pantallas chicas: buscador ocupa toda la fila; orden + favoritos comparten la de abajo */
+      @media (max-width: 520px) {
+        .mk-search { flex: 1 1 100%; }
+        .mk-sort, .mk-fav-toggle { flex: 1 1 0; }
+      }
 
       /* Favorito sobre la foto */
-      .item-fav { position: absolute; bottom: 8px; right: 8px; width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.2); color: rgba(255,255,255,.7); font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .2s; z-index: 2; }
+      .item-fav { position: absolute; bottom: 8px; right: 8px; width: 38px; height: 38px; border-radius: 50%; background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.2); color: rgba(255,255,255,.7); font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .2s; z-index: 2; }
       .item-fav:hover { border-color: #ff5d8f; color: #ff5d8f; }
       .item-fav.on { background: #ff5d8f; border-color: #ff5d8f; color: #fff; }
 
@@ -88,7 +93,8 @@
       .mk-modal-box { background: #141414; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; max-width: 480px; width: 100%; margin: auto; position: relative; overflow: hidden; }
       .mk-modal-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,.08); }
       .mk-modal-head h3 { font-family: var(--font-display); font-size: 18px; font-weight: 900; text-transform: uppercase; letter-spacing: .03em; }
-      .mk-modal-close { background: none; border: none; color: rgba(255,255,255,.5); font-size: 24px; cursor: pointer; line-height: 1; }
+      .mk-modal-close { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: none; border: none; color: rgba(255,255,255,.5); font-size: 26px; cursor: pointer; line-height: 1; margin: -8px -8px -8px 0; }
+      .mk-modal-close:hover { color: #fff; }
       .mk-modal-body { padding: 18px 20px 22px; }
 
       /* Subida de foto */
@@ -124,7 +130,7 @@
 
     <header class="site-header">
       <a href="index.html" class="logo">
-        <img src="images/logo.jpg" alt="WakeHub" />
+        <img src="images/avatar.jpg" alt="WakeHub" />
         <span class="logo-text">Wake<span class="logo-accent">Hub</span></span>
       </a>
       <button class="nav-toggle" aria-label="Abrir menú" aria-expanded="false">
@@ -225,6 +231,13 @@
       const CATS = { tabla:'Tabla', botas:'Botas', chaleco:'Chaleco', cuerda:'Cuerda', accesorio:'Accesorio' };
       const store = WAKEHUB.store;
 
+      // Publicaciones de ejemplo: se cargan la primera vez (si el marketplace está vacío)
+      const SEED = [
+        { id: 1001, name: 'Hyperlite Marek Bio Series 145', cat: 'tabla', cond: 'usado', price: 185000, seller: 'Tomás · Tigre, Bs As', desc: 'Hyperlite Marek 145cm, Bio Series. Usada una temporada, base impecable. Ideal nivel intermedio/avanzado.', img: 'images/marketplace/tabla-marek-bio.jpg', sold: false },
+        { id: 1002, name: 'CARBN Teycer Pro', cat: 'tabla', cond: 'nuevo', price: 320000, seller: 'Valentina · La Calera, Córdoba', desc: 'CARBN Teycer, hecha en Alemania. Nueva, sin uso, en caja. Construcción premium para cable park.', img: 'images/marketplace/tabla-carbn-teycer.jpg', sold: false },
+        { id: 1003, name: 'Hyperlite Marek Pro 140', cat: 'tabla', cond: 'usado', price: 210000, seller: 'Nico · Rosario, Santa Fe', desc: 'Hyperlite Marek Pro 140cm, negra/amarilla. Muy buen estado, poco uso. Excelente pop y agarre.', img: 'images/marketplace/tabla-marek-pro.jpg', sold: false }
+      ];
+
       let items = loadItems();
       let activeCat = 'todos';
       let searchTerm = '';
@@ -236,10 +249,38 @@
       const countEl = document.getElementById('mkCount');
 
       function loadItems() {
-        try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; }
-        catch (e) { return []; }
+        try {
+          const stored = JSON.parse(localStorage.getItem(STORE_KEY));
+          if (stored && stored.length) return stored;
+        } catch (e) {}
+        // Primera vez: cargamos las publicaciones de ejemplo y las guardamos
+        localStorage.setItem(STORE_KEY, JSON.stringify(SEED));
+        return SEED.slice();
       }
       function saveItems() { localStorage.setItem(STORE_KEY, JSON.stringify(items)); }
+
+      // Publicaciones de ejemplo (tablas). Se cargan una sola vez.
+      function seedDefaults() {
+        if (localStorage.getItem('wakehub_market_seeded')) return;
+        if (items.length === 0) {
+          items = [
+            { id: 1001, name: 'Hyperlite Marek Bio 145', cat: 'tabla', cond: 'usado', price: 195000,
+              seller: 'Martín · Zárate, Bs As',
+              desc: 'Hyperlite Marek Bio Series 145cm. Usada una temporada, andó siempre en cable. Excelente estado, sin delaminaciones.',
+              img: 'images/1d56920feef38aac1a99b3866f2e1d61.jpg', sold: false },
+            { id: 1002, name: 'CARBN Teyger', cat: 'tabla', cond: 'nuevo', price: 340000,
+              seller: 'Lucía · La Calera, Córdoba',
+              desc: 'CARBN Teyger, hand made in Germany. Nueva, sin uso. Ideal para park y obstáculos.',
+              img: 'images/68bd388c8e6be3201dad5f2b485e7ce9.jpg', sold: false },
+            { id: 1003, name: 'Hyperlite Marek Nova 140', cat: 'tabla', cond: 'usado', price: 178000,
+              seller: 'Juan · Rosario, Santa Fe',
+              desc: 'Hyperlite Marek Nova Series 140cm. Muy buen estado, base impecable. Se entrega con funda.',
+              img: 'images/174b58ddf79f873395b74673c2c7ad4e.jpg', sold: false }
+          ];
+          saveItems();
+        }
+        localStorage.setItem('wakehub_market_seeded', '1');
+      }
 
       function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
       function money(n) { return '$' + Number(n).toLocaleString('es-AR'); }
@@ -475,6 +516,7 @@
         return false;
       }
 
+      seedDefaults();
       render();
 
       const toggle = document.querySelector('.nav-toggle');
